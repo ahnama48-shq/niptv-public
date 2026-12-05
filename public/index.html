@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111827">
+  <title>NIPTV - Playlist Portal</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="topbar">
+    <a class="brand" href="#">
+      <span class="brand-icon">N</span>
+      <span>NIPTV</span>
+    </a>
+
+    <nav>
+      <a href="#upload">My List</a>
+      <a href="#instructions">Instructions</a>
+      <a href="/admin">Admin</a> <a href="NIPTV.apk" download style="margin-left: 20px; color: #4ade80; font-weight: bold;">Download App (APK)</a>
+    </nav>
+  </header>
+
+  <main>
+    <h2 class="page-title">Upload Playlist (Smart IPTV Portal)</h2>
+
+    <section class="panel" id="upload">
+      <h3>Manage your TV playlist by MAC Address</h3>
+
+      <ul class="instructions" id="instructions">
+        <li>Open <strong>NIPTV</strong> on your TV to find your <strong>MAC Address</strong> (e.g. <code>00:1A:79:XX:XX:XX</code>).</li>
+        <li>Enter your TV MAC Address below.</li>
+        <li>Add your M3U URL, Xtream Codes, or upload an M3U file.</li>
+        <li>Wait 10 seconds or restart the app for channels to load automatically.</li>
+      </ul>
+
+      <div class="upload-layout">
+        <div class="upload-fields">
+          <div class="status">
+            <span>â—</span> 7-Day Free Trial included for new TVs
+          </div>
+
+          <div class="switch">
+            <button type="button" class="active" data-mode="m3u">M3U URL</button>
+            <button type="button" data-mode="xtream">Xtream Codes</button>
+            <button type="button" data-mode="file">Upload File</button>
+          </div>
+
+          <form id="playlist-form">
+            <label>
+              <strong>TV MAC Address:</strong>
+              <input id="mac" type="text"
+                placeholder="00:1A:79:XX:XX:XX"
+                maxlength="17"
+                style="text-transform: uppercase; font-family: monospace; font-size: 1.1rem; letter-spacing: 1px;"
+                required>
+            </label>
+
+            <div id="m3u">
+              <label>
+                Playlist Name:
+                <input id="m3uname" placeholder="My playlist">
+              </label>
+
+              <label>
+                M3U URL:
+                <input id="m3uurl" type="url"
+                  placeholder="https://example.com"
+                  required>
+              </label>
+            </div>
+
+            <div id="xtream" class="hidden">
+              <label>
+                Playlist Name:
+                <input id="xname" placeholder="My subscription">
+              </label>
+
+              <label>
+                Server URL:
+                <input id="server" type="url"
+                  placeholder="http://server.example:8080">
+              </label>
+
+              <label>
+                Username:
+                <input id="username">
+              </label>
+
+              <label>
+                Password:
+                <input id="password" type="password">
+              </label>
+            </div>
+
+            <div id="file" class="hidden">
+              <label>
+                Playlist Name:
+                <input id="filename" placeholder="My uploaded playlist">
+              </label>
+
+              <label>
+                Select Playlist File:
+                <input id="playlistfile" type="file"
+                  accept=".m3u,.m3u8,.txt">
+              </label>
+
+              <p class="msg">Maximum file size: 100 MB.</p>
+            </div>
+
+            <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px;">
+              <button type="submit" id="save">Save Playlist</button>
+              <button type="button" id="delete-btn" style="background: #991b1b;">Reset / Delete Playlist</button>
+            </div>
+
+            <p id="savemsg" class="msg">
+              Enter your TV MAC Address and playlist details.
+            </p>
+          </form>
+        </div>
+
+        <aside class="side-info">
+          <div class="side-icon">TV</div>
+          <h3>NIPTV</h3>
+          <p>Each TV has a unique MAC Address shown on the startup screen.</p>
+          <div class="status">â— Portal Ready</div>
+        </aside>
+      </div>
+    </section>
+
+    <footer>
+      Â© 2026 NIPTV Â· Player software only. No channels or subscriptions are supplied.
+    </footer>
+  </main>
+
+  <script src="portal.js"></script>
+</body>
+</html>
+
+
+

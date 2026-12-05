@@ -1,0 +1,17 @@
+{
+    "name": "nuhi-iptv",
+    "version": "1.0.0",
+    "engines": {
+        "node": "20.x"
+    },
+    "packageManager": "npm@10.8.2",
+    "scripts": {
+        "start": "node server.js"
+    },
+    "dependencies": {
+        "express": "^4.18.2",
+        "ffmpeg-static": "^5.2.0",
+        "libsql": "^0.5.29",
+        "multer": "^1.4.5-lts.1"
+    }
+}

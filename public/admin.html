@@ -1,0 +1,127 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NIPTV - Admin Panel</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    header.topbar { display:flex; align-items:center; justify-content:space-between; padding:14px 24px; gap:16px; }
+    header.topbar .brand { display:inline-flex; align-items:center; gap:10px; text-decoration:none; font-weight:700; white-space:nowrap; }
+    header.topbar .brand-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; border-radius:8px; font-weight:800; }
+    header.topbar nav a { text-decoration:none; font-weight:600; padding:7px 14px; border-radius:8px; border:1px solid rgba(148,163,184,.3); white-space:nowrap; }
+    table { width:100%; border-collapse:collapse; margin-top:16px; font-size:.9rem; }
+    th, td { padding:11px 10px; border-bottom:1px solid #374151; text-align:left; white-space:nowrap; vertical-align:middle; }
+    .badge { padding:4px 9px; border-radius:6px; font-weight:bold; font-size:.78rem; }
+    .trial { background:#1d4ed8; color:#fff; }
+    .active, .lifetime { background:#15803d; color:#fff; }
+    .expired, .blocked { background:#b91c1c; color:#fff; }
+    .actions-row { display:inline-flex; align-items:center; gap:6px; flex-wrap:nowrap; }
+    .btn-sm { padding:6px 10px; font-size:.8rem; cursor:pointer; border-radius:6px; white-space:nowrap; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/"><span class="brand-icon">N</span><span>NIPTV &bull; ADMIN</span></a>
+    <nav><a href="/">Back to Portal</a></nav>
+  </header>
+  <main>
+    <section class="panel" id="login-box">
+      <h3>Admin Login</h3>
+      <label>Admin Password:<input id="admin-pass" type="password" placeholder="Enter admin password"></label>
+      <button id="login-btn">Login</button>
+      <p id="login-msg" class="msg"></p>
+    </section>
+    <section class="panel hidden" id="admin-panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <h3>Registered TVs <span id="devices-count" style="font-size:.85rem;opacity:.75;font-weight:normal;"></span></h3>
+        <div style="display:flex;gap:8px;"><button id="backup-db-btn" style="background:#15803d;">Download DB Backup</button><button id="refresh-btn">Refresh List</button></div>
+      </div>
+      <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <input id="manual-mac" placeholder="Activate MAC: 00:1A:79:XX:XX:XX" maxlength="17" style="max-width:260px;font-family:monospace;">
+          <button onclick="activateMac(document.getElementById('manual-mac').value,'1year')">+1 Year</button>
+          <button onclick="activateMac(document.getElementById('manual-mac').value,'lifetime')">Lifetime</button>
+        </div>
+        <input id="search-mac" placeholder="Search MAC or playlist..." style="max-width:240px;">
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead><tr><th>MAC Address</th><th>Status</th><th>Expires</th><th>Playlist</th><th>Actions</th></tr></thead>
+          <tbody id="devices-body"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+  <script>
+    let adminPass = sessionStorage.getItem("nuhi_admin_pass") || "";
+    let cachedDevices = [];
+    function renderDevicesTable() {
+      const tbody = document.getElementById("devices-body");
+      const q = (document.getElementById("search-mac")?.value || "").trim().toLowerCase();
+      tbody.innerHTML = "";
+      const list = q ? cachedDevices.filter(d => (d.mac||"").toLowerCase().includes(q) || (d.playlist_label||"").toLowerCase().includes(q)) : cachedDevices;
+      const cEl = document.getElementById("devices-count");
+      if (cEl) cEl.textContent = `(${list.length} of ${cachedDevices.length})`;
+      list.forEach(d => {
+        const st = d.computed.status;
+        const exp = st === "lifetime" ? "Never (Lifetime)" : (d.expires_at ? new Date(d.expires_at).toLocaleDateString() : "-");
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td style="font-family:monospace;font-weight:bold;">${d.mac}</td><td><span class="badge ${st}">${st.toUpperCase()}</span></td><td>${exp}</td><td>${d.playlist_label || "No playlist"}</td><td><div class="actions-row"><button class="btn-sm" onclick="activateMac('${d.mac}','1year')">+1 Year</button><button class="btn-sm" onclick="activateMac('${d.mac}','lifetime')">Lifetime</button><button class="btn-sm" style="background:#991b1b;color:#fff;border:none;" onclick="activateMac('${d.mac}','block')">Block</button><button class="btn-sm" style="background:#b91c1c;color:#fff;border:none;" onclick="adminDeletePlaylist('${d.mac}')">Delete List</button><button class="btn-sm" style="background:#450a0a;color:#fff;border:1px solid #ef4444;" onclick="adminDeleteMac('${d.mac}')">Delete MAC</button></div></td>`;
+        tbody.appendChild(tr);
+      });
+    }
+    async function loadDevices() {
+      const res = await fetch("/api/admin/devices", { headers: { "x-admin-password": adminPass } });
+      if (!res.ok) { sessionStorage.removeItem("nuhi_admin_pass"); document.getElementById("login-msg").textContent = "Wrong password."; return; }
+      sessionStorage.setItem("nuhi_admin_pass", adminPass);
+      document.getElementById("login-box").classList.add("hidden");
+      document.getElementById("admin-panel").classList.remove("hidden");
+      const data = await res.json();
+      cachedDevices = data.devices || [];
+      renderDevicesTable();
+    }
+    async function activateMac(mac, plan) {
+      if (!mac) return alert("Enter a MAC Address");
+      const res = await fetch("/api/admin/activate", { method:"POST", headers:{"Content-Type":"application/json","x-admin-password":adminPass}, body:JSON.stringify({mac,plan}) });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || "Error");
+      loadDevices();
+    }
+    async function adminDeletePlaylist(mac) {
+      if (!mac || !confirm("Delete saved playlist for MAC " + mac + "?")) return;
+      const res = await fetch("/api/portal/playlist/delete", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({mac}) });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || "Delete failed");
+      alert("Playlist deleted for MAC " + data.mac + ".");
+      loadDevices();
+    }
+    async function adminDeleteMac(mac) {
+      if (!mac || !confirm("DELETE MAC ADDRESS " + mac + " completely from database?")) return;
+      const res = await fetch("/api/admin/delete", { method:"POST", headers:{"Content-Type":"application/json","x-admin-password":adminPass}, body:JSON.stringify({mac}) });
+      const data = await res.json();
+      if (!res.ok) return alert(data.error || "Delete MAC failed");
+      alert("MAC Address " + data.mac + " deleted.");
+      loadDevices();
+    }
+    document.getElementById("backup-db-btn").addEventListener("click", async () => {
+      const btn = document.getElementById("backup-db-btn");
+      btn.disabled = true; btn.textContent = "Downloading...";
+      try {
+        const res = await fetch("/api/admin/backup-db", { headers: { "x-admin-password": adminPass } });
+        if (!res.ok) throw new Error("Backup failed");
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "NIPTV-Clients-" + new Date().toISOString().slice(0,10) + ".sqlite";
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      } catch (e) { alert(e.message); } finally { btn.disabled = false; btn.textContent = "Download DB Backup"; }
+    });
+    document.getElementById("login-btn").addEventListener("click", () => { adminPass = document.getElementById("admin-pass").value; loadDevices(); });
+    document.getElementById("admin-pass").addEventListener("keydown", e => { if (e.key === "Enter") { adminPass = e.target.value; loadDevices(); } });
+    document.getElementById("search-mac").addEventListener("input", renderDevicesTable);
+    document.getElementById("refresh-btn").addEventListener("click", loadDevices);
+    if (adminPass) loadDevices();
+  </script>
+</body>
+</html>
