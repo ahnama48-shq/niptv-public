@@ -43,8 +43,15 @@ if (KEY.length !== 32) {
   process.exit(1);
 }
 
-const db = new Database(DB_PATH);
-db.pragma("journal_mode = WAL");
+const tursoUrl = (process.env.TURSO_DATABASE_URL || "").replace(/^[^a-zA-Z]+/, "").trim();
+const tursoToken = (process.env.TURSO_AUTH_TOKEN || "").trim();
+if (tursoUrl) {
+  console.log("Connecting to Turso DB:", tursoUrl);
+}
+const db = tursoUrl
+  ? new Database(tursoUrl, { authToken: tursoToken })
+  : new Database(DB_PATH);
+if (!tursoUrl) db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 
 app.use((req,res,next)=>{res.setHeader("Access-Control-Allow-Origin","*");res.setHeader("Access-Control-Allow-Methods","GET,POST,DELETE,OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type,x-admin-password");if(req.method==="OPTIONS")return res.sendStatus(204);next();});
@@ -534,6 +541,7 @@ app.get('/api/stream-pipe', async (req, res) => {
 app.listen(PORT, () => {
   console.log(`NIPTV SIPTV running on port ${PORT}`);
 });
+
 
 
 
