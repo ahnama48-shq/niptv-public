@@ -36,6 +36,21 @@
             });
         }
     </script>
+    <!-- Libraria zyrtare e Paddle v3 -->
+    <script src="https://paddle.com"></script>
+    <script>
+        Paddle.Environment.set("sandbox");
+        Paddle.Initialize({ 
+            token: "live_691112840335955de42eaeb8933",
+            seller: 504720 
+        });
+        function openActivation() {
+            Paddle.Checkout.open({
+                settings: { displayMode: "overlay", theme: "dark", locale: "en" },
+                items: [{ priceId: "pri_01m9w1tgpm3ebz01btz72jb0bw", quantity: 1 }]
+            });
+        }
+    </script>
 </head>
 <body>
 <nav style="display: flex; align-items: center; justify-content: space-between; padding: 10px 20px;">
@@ -58,7 +73,7 @@
     <nav>
       <a href="#upload">My List</a>
       <a href="#instructions">Instructions</a>
-      <a href="/admin">Admin</a> <a href="NIPTV.apk" download style="margin-left: 20px; color: #4ade80; font-weight: bold;">Download App (APK)</a>
+      <a href="/admin">Admin</a> <a href="NIPTV.apk" download style="margin-left: 20px; color: #4ade80; font-weight: bold;">Download App (APK)</a><a href="#" onclick="openActivation(); return false;" style="margin-left: 20px; color: #ff3333; font-weight: bold;">Activation</a>
     </nav>
   </header>
 
@@ -177,6 +192,7 @@
   <script src="portal.js"></script>
 </body>
 </html>
+
 
 
 
