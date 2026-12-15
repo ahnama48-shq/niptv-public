@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <title>Pagesa NIPTV</title>
-    <!-- Ngarkimi i sistemit zyrtar te Paddle -->
+    <!-- Skripti zyrtar i Paddle v3 -->
     <script src="https://paddle.com"></script>
 </head>
 <body style="font-family: Arial, sans-serif; text-align: center; padding-top: 50px;">
@@ -11,21 +11,27 @@
     <h2>Abonimi Juaj NIPTV</h2>
     <p>Kliko butonin me poshte per te kryer pagesen prej 9.90 EUR me karte ose PayPal.</p>
     
-    <!-- Butoni i pageses -->
     <button id="pay-button" style="padding: 15px 30px; font-size: 18px; background-color: #000; color: #fff; border: none; border-radius: 5px; cursor: pointer;">
         Paguaj Tani
     </button>
 
     <script>
-        // Inicializimi i Paddle me llogarine tuaj Sandbox
-        Paddle.Setup({ 
-            vendor: 12345, // Ky eshte shembull, do te zevendesohet automatikisht
-            environment: 'sandbox' 
+        // Inicializimi me mjedisin e llogarise suaj
+        Paddle.Environment.set("sandbox");
+        
+        // ZEVENDESONI 12345 ME NUMRIN TUAJ TE VERTETE TE LLOGARISE (ACCOUNT ID)
+        Paddle.Initialize({ 
+            token: "live_...", // Nese keni Client Token, ose thjesht hiqeni kete rresht nese s'e keni marrë ende
+            seller: 12345 
         });
 
         document.getElementById('pay-button').addEventListener('click', function() {
-            // Hapja e dritares se pageses per cmimin tuaj
             Paddle.Checkout.open({
+                settings: {
+                    displayMode: "overlay",
+                    theme: "dark",
+                    locale: "en"
+                },
                 items: [{
                     priceId: 'pri_01m9w1tgpm3ebz01btz72jb0bw',
                     quantity: 1
