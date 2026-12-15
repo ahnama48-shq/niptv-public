@@ -21,8 +21,33 @@
             });
         }
     </script>
+    <!-- Libraria zyrtare e Paddle v3 -->
+    <script src="https://paddle.com"></script>
+    <script>
+        Paddle.Environment.set("sandbox");
+        Paddle.Initialize({ 
+            token: "live_691112840335955de42eaeb8933",
+            seller: 504720 
+        });
+        function openActivation() {
+            Paddle.Checkout.open({
+                settings: { displayMode: "overlay", theme: "dark", locale: "en" },
+                items: [{ priceId: "pri_01m9w1tgpm3ebz01btz72jb0bw", quantity: 1 }]
+            });
+        }
+    </script>
 </head>
 <body>
+<nav style="display: flex; align-items: center; justify-content: space-between; padding: 10px 20px;">
+    <a href="/" style="color: #fff; font-weight: bold; text-decoration: none; font-size: 20px;">NIPTV</a>
+    <div>
+        <a href="/my-list" style="color: #fff; margin-right: 20px; text-decoration: none;">My List</a>
+        <a href="/instructions" style="color: #fff; margin-right: 20px; text-decoration: none;">Instructions</a>
+        <a href="/admin" style="color: #fff; margin-right: 20px; text-decoration: none;">Admin</a>
+        <a href="#" style="color: #28a745; font-weight: bold; margin-right: 20px; text-decoration: none;">Download App (APK)</a>
+        <a href="#" onclick="openActivation(); return false;" style="color: #ff3333; font-weight: bold; text-decoration: none; background: rgba(255,51,51,0.2); padding: 5px 10px; border-radius: 4px;">Activation</a>
+    </div>
+</nav>
 
   <header class="topbar">
     <a class="brand" href="#">
@@ -152,6 +177,7 @@
   <script src="portal.js"></script>
 </body>
 </html>
+
 
 
 
