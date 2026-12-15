@@ -6,63 +6,23 @@
   <meta name="theme-color" content="#111827">
   <title>NIPTV - Playlist Portal</title>
   <link rel="stylesheet" href="style.css">
-    <!-- Libraria zyrtare e Paddle v3 -->
-    <script src="https://paddle.com"></script>
-    <script>
-        Paddle.Environment.set("sandbox");
-        Paddle.Initialize({ 
-            token: "live_691112840335955de42eaeb8933",
-            seller: 504720 
-        });
-        function openActivation() {
-            Paddle.Checkout.open({
-                settings: { displayMode: "overlay", theme: "dark", locale: "en" },
-                items: [{ priceId: "pri_01m9w1tgpm3ebz01btz72jb0bw", quantity: 1 }]
-            });
-        }
-    </script>
-    <!-- Libraria zyrtare e Paddle v3 -->
-    <script src="https://paddle.com"></script>
-    <script>
-        Paddle.Environment.set("sandbox");
-        Paddle.Initialize({ 
-            token: "live_691112840335955de42eaeb8933",
-            seller: 504720 
-        });
-        function openActivation() {
-            Paddle.Checkout.open({
-                settings: { displayMode: "overlay", theme: "dark", locale: "en" },
-                items: [{ priceId: "pri_01m9w1tgpm3ebz01btz72jb0bw", quantity: 1 }]
-            });
-        }
-    </script>
-    <!-- Libraria zyrtare e Paddle v3 -->
-    <script src="https://paddle.com"></script>
-    <script>
-        Paddle.Environment.set("sandbox");
-        Paddle.Initialize({ 
-            token: "live_691112840335955de42eaeb8933",
-            seller: 504720 
-        });
-        function openActivation() {
-            Paddle.Checkout.open({
-                settings: { displayMode: "overlay", theme: "dark", locale: "en" },
-                items: [{ priceId: "pri_01m9w1tgpm3ebz01btz72jb0bw", quantity: 1 }]
-            });
-        }
-    </script>
+  <!-- Libraria zyrtare e Paddle v3 -->
+  <script src="https://paddle.com"></script>
+  <script>
+      Paddle.Environment.set("sandbox");
+      Paddle.Initialize({ 
+          token: "live_691112840335955de42eaeb8933",
+          seller: 504720 
+      });
+      function openActivation() {
+          Paddle.Checkout.open({
+              settings: { displayMode: "overlay", theme: "dark", locale: "en" },
+              items: [{ priceId: "pri_01m9w1tgpm3ebz01btz72jb0bw", quantity: 1 }]
+          });
+      }
+  </script>
 </head>
 <body>
-<nav style="display: flex; align-items: center; justify-content: space-between; padding: 10px 20px;">
-    <a href="/" style="color: #fff; font-weight: bold; text-decoration: none; font-size: 20px;">NIPTV</a>
-    <div>
-        <a href="/my-list" style="color: #fff; margin-right: 20px; text-decoration: none;">My List</a>
-        <a href="/instructions" style="color: #fff; margin-right: 20px; text-decoration: none;">Instructions</a>
-        <a href="/admin" style="color: #fff; margin-right: 20px; text-decoration: none;">Admin</a>
-        <a href="#" style="color: #28a745; font-weight: bold; margin-right: 20px; text-decoration: none;">Download App (APK)</a>
-        <a href="#" onclick="openActivation(); return false;" style="color: #ff3333; font-weight: bold; text-decoration: none; background: rgba(255,51,51,0.2); padding: 5px 10px; border-radius: 4px;">Activation</a>
-    </div>
-</nav>
 
   <header class="topbar">
     <a class="brand" href="#">
@@ -73,7 +33,9 @@
     <nav>
       <a href="#upload">My List</a>
       <a href="#instructions">Instructions</a>
-      <a href="/admin">Admin</a> <a href="NIPTV.apk" download style="margin-left: 20px; color: #4ade80; font-weight: bold;">Download App (APK)</a><a href="#" onclick="openActivation(); return false;" style="margin-left: 20px; color: #ff3333; font-weight: bold;">Activation</a>
+      <a href="/admin">Admin</a> 
+      <a href="NIPTV.apk" download style="margin-left: 20px; color: #4ade80; font-weight: bold;">Download App (APK)</a>
+      <a href="#" onclick="openActivation(); return false;" style="margin-left: 20px; color: #ff3333; font-weight: bold;">Activation</a>
     </nav>
   </header>
 
@@ -93,7 +55,7 @@
       <div class="upload-layout">
         <div class="upload-fields">
           <div class="status">
-            <span>Ã¢â€”Â</span> 7-Day Free Trial included for new TVs
+            <span>â€” </span> 7-Day Free Trial included for new TVs
           </div>
 
           <div class="switch">
@@ -179,22 +141,16 @@
           <div class="side-icon">TV</div>
           <h3>NIPTV</h3>
           <p>Each TV has a unique MAC Address shown on the startup screen.</p>
-          <div class="status">Ã¢â€”Â Portal Ready</div>
+          <div class="status">â€”  Portal Ready</div>
         </aside>
       </div>
     </section>
 
     <footer>
-      Ã‚Â© 2026 NIPTV Ã‚Â· Player software only. No channels or subscriptions are supplied.
+      Â© 2026 NIPTV Â· Player software only. No channels or subscriptions are supplied.
     </footer>
   </main>
 
   <script src="portal.js"></script>
 </body>
 </html>
-
-
-
-
-
-
