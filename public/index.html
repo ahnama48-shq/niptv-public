@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -6,6 +6,21 @@
   <meta name="theme-color" content="#111827">
   <title>NIPTV - Playlist Portal</title>
   <link rel="stylesheet" href="style.css">
+    <!-- Libraria zyrtare e Paddle v3 -->
+    <script src="https://paddle.com"></script>
+    <script>
+        Paddle.Environment.set("sandbox");
+        Paddle.Initialize({ 
+            token: "live_691112840335955de42eaeb8933",
+            seller: 504720 
+        });
+        function openActivation() {
+            Paddle.Checkout.open({
+                settings: { displayMode: "overlay", theme: "dark", locale: "en" },
+                items: [{ priceId: "pri_01m9w1tgpm3ebz01btz72jb0bw", quantity: 1 }]
+            });
+        }
+    </script>
 </head>
 <body>
 
@@ -38,7 +53,7 @@
       <div class="upload-layout">
         <div class="upload-fields">
           <div class="status">
-            <span>â—</span> 7-Day Free Trial included for new TVs
+            <span>Ã¢â€”Â</span> 7-Day Free Trial included for new TVs
           </div>
 
           <div class="switch">
@@ -124,19 +139,20 @@
           <div class="side-icon">TV</div>
           <h3>NIPTV</h3>
           <p>Each TV has a unique MAC Address shown on the startup screen.</p>
-          <div class="status">â— Portal Ready</div>
+          <div class="status">Ã¢â€”Â Portal Ready</div>
         </aside>
       </div>
     </section>
 
     <footer>
-      Â© 2026 NIPTV Â· Player software only. No channels or subscriptions are supplied.
+      Ã‚Â© 2026 NIPTV Ã‚Â· Player software only. No channels or subscriptions are supplied.
     </footer>
   </main>
 
   <script src="portal.js"></script>
 </body>
 </html>
+
 
 
 
