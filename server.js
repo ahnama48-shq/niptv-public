@@ -538,6 +538,15 @@ app.get('/api/stream-pipe', async (req, res) => {
   }
 });
 
+app.get('/api/check-mac/:mac', (req, res) => {
+  const mac = normalizeMac(req.params.mac);
+  if (!mac) return res.json({ paid: false, status: 'invalid' });
+  const dev = db.prepare("SELECT * FROM mac_devices WHERE mac=?").get(mac);
+  const st = getDeviceStatus(dev);
+  const isPaid = (st.status === 'lifetime') || (st.status === 'active' && st.active);
+  res.json({ paid: isPaid, status: st.status });
+});
+
 app.listen(PORT, () => {
   console.log(`NIPTV SIPTV running on port ${PORT}`);
 });

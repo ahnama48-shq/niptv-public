@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+ï»¿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -150,7 +150,7 @@
   </main>
 
   <script src="portal.js"></script>
-<footer style="text-align:center;padding:30px;margin-top:40px;border-top:1px solid #333;font-size:14px;"><p>NIPTV Media Player License: €9.90 EUR | Contact: nuhaahmeti@gmail.com</p><p><a href="/pricing.html" style="color:#9ca3af;margin:0 10px;">Pricing</a> | <a href="/terms.html" style="color:#9ca3af;margin:0 10px;">Terms of Service</a> | <a href="/privacy.html" style="color:#9ca3af;margin:0 10px;">Privacy Policy</a> | <a href="/refunds.html" style="color:#9ca3af;margin:0 10px;">Refund Policy</a></p></footer><div id="activationModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+<footer style="text-align:center;padding:30px;margin-top:40px;border-top:1px solid #333;font-size:14px;"><p>NIPTV Media Player License: ï¿½9.90 EUR | Contact: nuhaahmeti@gmail.com</p><p><a href="/pricing.html" style="color:#9ca3af;margin:0 10px;">Pricing</a> | <a href="/terms.html" style="color:#9ca3af;margin:0 10px;">Terms of Service</a> | <a href="/privacy.html" style="color:#9ca3af;margin:0 10px;">Privacy Policy</a> | <a href="/refunds.html" style="color:#9ca3af;margin:0 10px;">Refund Policy</a></p></footer><div id="activationModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;padding:20px;">
 <div style="background:#1f2937;color:#fff;max-width:420px;width:100%;padding:28px;border-radius:12px;border:1px solid #374151;text-align:center;position:relative;font-family:Arial,sans-serif;">
   <button onclick="document.getElementById('activationModal').style.display='none'" style="position:absolute;top:12px;right:14px;background:none;border:none;color:#9ca3af;font-size:22px;cursor:pointer;">&times;</button>
   <h2 style="margin-top:0;color:#fff;">NIPTV Device Activation</h2>
@@ -164,16 +164,47 @@
 function openActivation() {
   document.getElementById('activationModal').style.display = 'flex';
 }
-function goPayPalMe() {
+async function goPayPalMe() {
   var mac = document.getElementById('act_mac').value.trim();
+  var msgEl = document.getElementById('mac_copied_msg');
   if (!mac) {
     alert('Please enter your TV MAC Address first.');
     return;
   }
+  msgEl.style.color = '#d1d5db';
+  msgEl.textContent = 'Checking device status...';
+  msgEl.style.display = 'block';
+
+  try {
+    var res = await fetch('/api/check-mac/' + encodeURIComponent(mac));
+    var data = await res.json();
+
+    if (data.status === 'invalid') {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = 'Invalid MAC Address format. Example: 00:1A:79:XX:XX:XX';
+      return;
+    }
+
+    if (data.paid) {
+      msgEl.style.color = '#4ade80';
+      msgEl.textContent = 'This device is already paid and active! You do not need to pay again.';
+      return;
+    }
+
+    if (data.status === 'blocked') {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = 'This device is blocked. Please contact support.';
+      return;
+    }
+  } catch (e) {
+    console.error(e);
+  }
+
   if (navigator.clipboard) {
     navigator.clipboard.writeText('MAC: ' + mac);
   }
-  document.getElementById('mac_copied_msg').style.display = 'block';
+  msgEl.style.color = '#4ade80';
+  msgEl.textContent = 'MAC copied! Paste it in the PayPal note.';
   window.open('https://www.paypal.me/nuhi1476/9.90EUR', '_blank');
 }
 </script>
