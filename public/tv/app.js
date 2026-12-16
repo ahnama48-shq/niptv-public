@@ -529,7 +529,7 @@ document.addEventListener("DOMContentLoaded", init, { once: true });
 init();
 }
 
-document.addEventListener("keydown", e => { const c = e.keyCode || e.which; if (c === 461 || c === 27) { const vc = document.querySelector(".video-container"); if (vc && vc.classList.contains("fullscreen-mode")) { vc.classList.remove("fullscreen-mode"); e.preventDefault(); return; } if (confirm("Do you want to exit NIPTV?")) { window.close(); } e.preventDefault(); } });
+document.addEventListener("keydown", e => { const c = e.keyCode || e.which; if (c === 461 || c === 27 || c === 10009) { const vc = document.querySelector(".video-container"); if (vc && vc.classList.contains("fullscreen-mode")) { vc.classList.remove("fullscreen-mode"); e.preventDefault(); return; } if (confirm("Do you want to exit NIPTV?")) { try { if (window.tizen && tizen.application) { tizen.application.getCurrentApplication().exit(); } else { window.close(); } } catch (err) { window.close(); } } e.preventDefault(); } });
 
 /* === SMART IPTV REMOTE & UX LOGIC === */
 let osdTimer = null;
