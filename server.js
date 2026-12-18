@@ -569,7 +569,7 @@ app.post('/api/nowpayments/create', async (req, res) => {
     const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
     const baseUrl = proto + '://' + host;
 
-    const response = await fetch('https://nowpayments.io/v1/invoice', {
+    const response = await fetch('https://api.nowpayments.io/v1/invoice', {
       method: 'POST',
       headers: {
         'x-api-key': NP_API_KEY,
