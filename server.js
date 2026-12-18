@@ -1,4 +1,4 @@
-﻿const express = require("express");
+const express = require("express");
 const Database = process.env.TURSO_DATABASE_URL
   ? require("libsql")
   : require("better-sqlite3");
@@ -263,6 +263,7 @@ app.post("/api/admin/activate", requireAdmin, (req, res) => {
   if (plan === "lifetime") db.prepare("UPDATE mac_devices SET status='lifetime', expires_at=NULL WHERE mac=?").run(mac);
   else if (plan === "1year") db.prepare("UPDATE mac_devices SET status='active', expires_at=? WHERE mac=?").run(now + 365 * 86400000, mac);
   else if (plan === "block") db.prepare("UPDATE mac_devices SET status='blocked' WHERE mac=?").run(mac);
+  else if (plan === "reset") db.prepare("UPDATE mac_devices SET status='trial', expires_at=? WHERE mac=?").run(now, mac);
   res.json({ ok: true });
 });
 
