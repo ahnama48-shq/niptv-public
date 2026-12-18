@@ -547,6 +547,96 @@ app.get('/api/check-mac/:mac', (req, res) => {
   res.json({ paid: isPaid, status: st.status });
 });
 
+const crypto = require('crypto');
+const NP_API_KEY = process.env.NP_API_KEY || 'FAC7D8D-Z6E4QMG-KW6QVE7-STKP4DR';
+const NP_IPN_SECRET = process.env.NP_IPN_SECRET || 'vlwLIiM5Wuth+fThE94kv5F6ehQMUUY';
+
+app.post('/api/nowpayments/create', async (req, res) => {
+  try {
+    const mac = normalizeMac(req.body && req.body.mac);
+    if (!mac) return res.status(400).json({ error: 'Invalid MAC Address format.' });
+
+    const dev = db.prepare("SELECT * FROM mac_devices WHERE mac=?").get(mac);
+    const st = getDeviceStatus(dev);
+    if (st.status === 'lifetime' || (st.status === 'active' && st.active)) {
+      return res.status(400).json({ error: 'This device is already paid and active!' });
+    }
+    if (st.status === 'blocked') {
+      return res.status(403).json({ error: 'This device is blocked.' });
+    }
+
+    const host = req.get('host');
+    const proto = req.headers['x-forwarded-proto'] || req.protocol || 'https';
+    const baseUrl = proto + '://' + host;
+
+    const response = await fetch('https://nowpayments.io/v1/invoice', {
+      method: 'POST',
+      headers: {
+        'x-api-key': NP_API_KEY,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        price_amount: 9.90,
+        price_currency: 'eur',
+        order_id: mac,
+        order_description: 'NIPTV Lifetime License - MAC: ' + mac,
+        ipn_callback_url: baseUrl + '/api/nowpayments/ipn',
+        success_url: baseUrl + '/?paid=1',
+        cancel_url: baseUrl + '/'
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok || !data.invoice_url) {
+      console.error('NOWPayments create error:', data);
+      return res.status(500).json({ error: 'Could not create crypto invoice.' });
+    }
+
+    res.json({ invoice_url: data.invoice_url });
+  } catch (err) {
+    console.error('NOWPayments exception:', err);
+    res.status(500).json({ error: 'Server error creating payment.' });
+  }
+});
+
+app.post('/api/nowpayments/ipn', (req, res) => {
+  try {
+    const sig = req.headers['x-nowpayments-sig'];
+    if (!sig || !req.body) return res.status(400).send('Missing signature');
+
+    const sortedKeys = Object.keys(req.body).sort();
+    const sortedObj = {};
+    for (const k of sortedKeys) sortedObj[k] = req.body[k];
+
+    const hmac = crypto.createHmac('sha512', NP_IPN_SECRET);
+    hmac.update(JSON.stringify(sortedObj));
+    const expectedSig = hmac.digest('hex');
+
+    if (sig !== expectedSig) {
+      console.warn('Invalid NOWPayments IPN signature');
+      return res.status(401).send('Invalid signature');
+    }
+
+    const { payment_status, order_id } = req.body;
+    if (payment_status === 'finished' || payment_status === 'confirmed') {
+      const mac = normalizeMac(order_id);
+      if (mac) {
+        const existing = db.prepare("SELECT * FROM mac_devices WHERE mac=?").get(mac);
+        if (existing) {
+          db.prepare("UPDATE mac_devices SET status='lifetime', expires_at=NULL WHERE mac=?").run(mac);
+        } else {
+          db.prepare("INSERT INTO mac_devices (mac, status, created_at) VALUES (?, 'lifetime', datetime('now'))").run(mac);
+        }
+        console.log('AUTO-ACTIVATED LIFETIME VIA CRYPTO FOR MAC:', mac);
+      }
+    }
+    res.status(200).send('OK');
+  } catch (err) {
+    console.error('NOWPayments IPN error:', err);
+    res.status(500).send('Error');
+  }
+});
+
 app.listen(PORT, () => {
   console.log(`NIPTV SIPTV running on port ${PORT}`);
 });
