@@ -547,7 +547,6 @@ app.get('/api/check-mac/:mac', (req, res) => {
   res.json({ paid: isPaid, status: st.status });
 });
 
-const crypto = require('crypto');
 const NP_API_KEY = process.env.NP_API_KEY || 'FAC7D8D-Z6E4QMG-KW6QVE7-STKP4DR';
 const NP_IPN_SECRET = process.env.NP_IPN_SECRET || 'vlwLIiM5Wuth+fThE94kv5F6ehQMUUY';
 
