@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -6,6 +6,81 @@
   <meta name="theme-color" content="#111827">
   <title>NIPTV - Playlist Portal</title>
   <link rel="stylesheet" href="style.css">
+  <!-- Libraria zyrtare e Paddle v3 -->
+  <script src="https://cdn.paddle.com/paddle/v2/paddle.js">async function goNowPayments() {
+  var mac = document.getElementById('act_mac').value.trim();
+  var msgEl = document.getElementById('mac_copied_msg');
+  if (!mac) {
+    alert('Please enter your TV MAC Address first.');
+    return;
+  }
+  msgEl.style.color = '#d1d5db';
+  msgEl.textContent = 'Creating automatic crypto invoice...';
+  msgEl.style.display = 'block';
+
+  try {
+    var res = await fetch('/api/nowpayments/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mac: mac })
+    });
+    var data = await res.json();
+    if (!res.ok || !data.invoice_url) {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = data.error || 'Error creating payment.';
+      return;
+    }
+    msgEl.style.color = '#4ade80';
+    msgEl.textContent = 'Redirecting to Crypto Payment (Auto-Activation enabled)...';
+    window.location.href = data.invoice_url;
+  } catch (e) {
+    msgEl.style.color = '#f87171';
+    msgEl.textContent = 'Network error. Please try again.';
+  }
+}
+</script>
+  <script>
+      Paddle.Initialize({ 
+          token: "live_691112840335955de42eaeb8933" 
+      });
+      function openActivation() {
+          Paddle.Checkout.open({
+              settings: { displayMode: "overlay", theme: "dark", locale: "en" },
+              items: [{ priceId: "pri_01m9w1tgpm3ebz01btz72jb0bw", quantity: 1 }]
+          });
+      }
+  async function goNowPayments() {
+  var mac = document.getElementById('act_mac').value.trim();
+  var msgEl = document.getElementById('mac_copied_msg');
+  if (!mac) {
+    alert('Please enter your TV MAC Address first.');
+    return;
+  }
+  msgEl.style.color = '#d1d5db';
+  msgEl.textContent = 'Creating automatic crypto invoice...';
+  msgEl.style.display = 'block';
+
+  try {
+    var res = await fetch('/api/nowpayments/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mac: mac })
+    });
+    var data = await res.json();
+    if (!res.ok || !data.invoice_url) {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = data.error || 'Error creating payment.';
+      return;
+    }
+    msgEl.style.color = '#4ade80';
+    msgEl.textContent = 'Redirecting to Crypto Payment (Auto-Activation enabled)...';
+    window.location.href = data.invoice_url;
+  } catch (e) {
+    msgEl.style.color = '#f87171';
+    msgEl.textContent = 'Network error. Please try again.';
+  }
+}
+</script>
 </head>
 <body>
 
@@ -18,7 +93,10 @@
     <nav>
       <a href="#upload">My List</a>
       <a href="#instructions">Instructions</a>
-      <a href="/admin">Admin</a> <a href="NIPTV.apk" download style="margin-left: 20px; color: #4ade80; font-weight: bold;">Download App (APK)</a>
+      <a href="/admin">Admin</a> 
+      <a href="NIPTV.apk" download style="margin-left: 20px; color: #4ade80; font-weight: bold;">Download App (APK)</a>
+      <a href="NIPTV-Samsung-USB.zip" download style="margin-left: 20px; color: #38bdf8; font-weight: bold;">Download Samsung TV (USB)</a>
+      <a href="#" onclick="openActivation(); return false;" style="margin-left: 20px; color: #ff3333; font-weight: bold;">Activation</a>
     </nav>
   </header>
 
@@ -33,12 +111,13 @@
         <li>Enter your TV MAC Address below.</li>
         <li>Add your M3U URL, Xtream Codes, or upload an M3U file.</li>
         <li>Wait 10 seconds or restart the app for channels to load automatically.</li>
+        <li><strong>Samsung TV USB Install:</strong> Download <em>NIPTV-Samsung-USB.zip</em>, extract it, copy the <code>userwidget</code> folder to a USB drive (FAT32), and insert it into your Samsung TV.</li>
       </ul>
 
       <div class="upload-layout">
         <div class="upload-fields">
           <div class="status">
-            <span>â—</span> 7-Day Free Trial included for new TVs
+            <span>&mdash; </span> 7-Day Free Trial included for new TVs
           </div>
 
           <div class="switch">
@@ -124,19 +203,146 @@
           <div class="side-icon">TV</div>
           <h3>NIPTV</h3>
           <p>Each TV has a unique MAC Address shown on the startup screen.</p>
-          <div class="status">â— Portal Ready</div>
+          <div class="status">&mdash;  Portal Ready</div>
         </aside>
       </div>
     </section>
 
     <footer>
-      Â© 2026 NIPTV Â· Player software only. No channels or subscriptions are supplied.
+      &copy; 2026 NIPTV &middot; Player software only. No channels or subscriptions are supplied.
     </footer>
   </main>
 
-  <script src="portal.js"></script>
+  <script src="portal.js">async function goNowPayments() {
+  var mac = document.getElementById('act_mac').value.trim();
+  var msgEl = document.getElementById('mac_copied_msg');
+  if (!mac) {
+    alert('Please enter your TV MAC Address first.');
+    return;
+  }
+  msgEl.style.color = '#d1d5db';
+  msgEl.textContent = 'Creating automatic crypto invoice...';
+  msgEl.style.display = 'block';
+
+  try {
+    var res = await fetch('/api/nowpayments/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mac: mac })
+    });
+    var data = await res.json();
+    if (!res.ok || !data.invoice_url) {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = data.error || 'Error creating payment.';
+      return;
+    }
+    msgEl.style.color = '#4ade80';
+    msgEl.textContent = 'Redirecting to Crypto Payment (Auto-Activation enabled)...';
+    window.location.href = data.invoice_url;
+  } catch (e) {
+    msgEl.style.color = '#f87171';
+    msgEl.textContent = 'Network error. Please try again.';
+  }
+}
+</script>
+<footer style="text-align:center;padding:30px;margin-top:40px;border-top:1px solid #333;font-size:14px;"><p>NIPTV Media Player License: �9.90 EUR | Contact: nuhaahmeti@gmail.com</p><p><a href="/pricing.html" style="color:#9ca3af;margin:0 10px;">Pricing</a> | <a href="/terms.html" style="color:#9ca3af;margin:0 10px;">Terms of Service</a> | <a href="/privacy.html" style="color:#9ca3af;margin:0 10px;">Privacy Policy</a> | <a href="/refunds.html" style="color:#9ca3af;margin:0 10px;">Refund Policy</a></p></footer><div id="activationModal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,0.85);z-index:9999;align-items:center;justify-content:center;padding:20px;">
+<div style="background:#1f2937;color:#fff;max-width:420px;width:100%;padding:28px;border-radius:12px;border:1px solid #374151;text-align:center;position:relative;font-family:Arial,sans-serif;">
+  <button onclick="document.getElementById('activationModal').style.display='none'" style="position:absolute;top:12px;right:14px;background:none;border:none;color:#9ca3af;font-size:22px;cursor:pointer;">&times;</button>
+  <h2 style="margin-top:0;color:#fff;">NIPTV Device Activation</h2>
+  <p style="color:#d1d5db;font-size:14px;">1. Enter your TV MAC Address below.<br>2. Click Pay to send <strong>EUR 9.90</strong> via PayPal and paste your MAC in the note.</p>
+  <input type="text" id="act_mac" placeholder="e.g. 00:1A:79:XX:XX:XX" required style="width:100%;box-sizing:border-box;padding:12px;margin:14px 0;border-radius:8px;border:1px solid #4b5563;background:#111827;color:#fff;font-size:16px;text-align:center;">
+  <button onclick="goPayPalMe()" style="width:100%;padding:14px;background:#ffc439;color:#111827;font-weight:bold;font-size:16px;border:none;border-radius:8px;cursor:pointer;">Pay EUR 9.90 with PayPal (@nuhi1476)</button>
+  <button onclick="goNowPayments()" style="width:100%;padding:14px;margin-top:10px;background:#0ea5e9;color:#fff;font-weight:bold;font-size:16px;border:none;border-radius:8px;cursor:pointer;">Pay EUR 9.90 with Crypto (Instant Auto-Activation)</button>
+  <p id="mac_copied_msg" style="color:#4ade80;font-size:12px;margin-top:10px;display:none;">MAC copied! Paste it in the PayPal note.</p>
+</div>
+</div>
+<script>
+function openActivation() {
+  document.getElementById('activationModal').style.display = 'flex';
+}
+async function goPayPalMe() {
+  var mac = document.getElementById('act_mac').value.trim();
+  var msgEl = document.getElementById('mac_copied_msg');
+  if (!mac) {
+    alert('Please enter your TV MAC Address first.');
+    return;
+  }
+  msgEl.style.color = '#d1d5db';
+  msgEl.textContent = 'Checking device status...';
+  msgEl.style.display = 'block';
+
+  try {
+    var res = await fetch('/api/check-mac/' + encodeURIComponent(mac));
+    var data = await res.json();
+
+    if (data.status === 'invalid') {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = 'Invalid MAC Address format. Example: 00:1A:79:XX:XX:XX';
+      return;
+    }
+
+    if (data.paid) {
+      msgEl.style.color = '#4ade80';
+      msgEl.textContent = 'This device is already paid and active! You do not need to pay again.';
+      return;
+    }
+
+    if (data.status === 'blocked') {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = 'This device is blocked. Please contact support.';
+      return;
+    }
+  } catch (e) {
+    console.error(e);
+  }
+
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText('MAC: ' + mac);
+  }
+  msgEl.style.color = '#4ade80';
+  msgEl.textContent = 'MAC copied! Paste it in the PayPal note.';
+  window.open('https://www.paypal.me/nuhi1476/9.90EUR', '_blank');
+}
+async function goNowPayments() {
+  var mac = document.getElementById('act_mac').value.trim();
+  var msgEl = document.getElementById('mac_copied_msg');
+  if (!mac) {
+    alert('Please enter your TV MAC Address first.');
+    return;
+  }
+  msgEl.style.color = '#d1d5db';
+  msgEl.textContent = 'Creating automatic crypto invoice...';
+  msgEl.style.display = 'block';
+
+  try {
+    var res = await fetch('/api/nowpayments/create', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ mac: mac })
+    });
+    var data = await res.json();
+    if (!res.ok || !data.invoice_url) {
+      msgEl.style.color = '#f87171';
+      msgEl.textContent = data.error || 'Error creating payment.';
+      return;
+    }
+    msgEl.style.color = '#4ade80';
+    msgEl.textContent = 'Redirecting to Crypto Payment (Auto-Activation enabled)...';
+    window.location.href = data.invoice_url;
+  } catch (e) {
+    msgEl.style.color = '#f87171';
+    msgEl.textContent = 'Network error. Please try again.';
+  }
+}
+</script>
 </body>
 </html>
+
+
+
+
+
+
 
 
 
