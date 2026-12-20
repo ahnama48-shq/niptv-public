@@ -1,6 +1,6 @@
-﻿"use strict";
+"use strict";
 
-const API_BASE = "https://niptvapp.xyz";
+const API_BASE = "https://niptv-server.onrender.com";
 const MAC_STORAGE_KEY = "nuhi-iptv-mac-address";
 const FAVORITES_KEY = "nuhi-iptv-favorites";
 
@@ -231,7 +231,7 @@ function renderCategories() {
 container.innerHTML = "";
 const categories = [
     { id: "__all", name: "All Channels", count: allChannels.length },
-    { id: "__favorites", name: "★ Favorites", count: allChannels.filter(c => favorites.has(getChannelKey(c))).length }
+    { id: "__favorites", name: "? Favorites", count: allChannels.filter(c => favorites.has(getChannelKey(c))).length }
   ];
 const groups = [...new Set(allChannels.map(channel => channel.group || "Other"))]
     .sort((a, b) => a.localeCompare(b));
@@ -311,7 +311,7 @@ button.addEventListener("click", () => {
 const favorite = document.createElement("button");
     favorite.type = "button";
     favorite.className = "favorite-button";
-    favorite.textContent = favorites.has(getChannelKey(channel)) ? "Ã¢Ëœâ€¦" : "Ã¢Ëœâ€ ";
+    favorite.textContent = favorites.has(getChannelKey(channel)) ? "â˜…" : "â˜†";
     favorite.title = "Add to favorites";
 favorite.addEventListener("click", () => {
       const key = getChannelKey(channel);
@@ -335,7 +335,7 @@ video.onerror = () => {
     const error = video.error;
     console.error("Video error:", error);
     if (typeof showSmartPlayerButtons === "function" && /Android/i.test(navigator.userAgent)) {
-      showSmartPlayerButtons("Hape me player të jashtëm (" + channel.name + "):", channel);
+      showSmartPlayerButtons("Hape me player t� jasht�m (" + channel.name + "):", channel);
     } else {
       showMessage("This stream could not be played. Error: " + (error ? error.code : "unknown"));
     }
@@ -516,7 +516,7 @@ window.nuhiIptvStarted = true;
 loadFavorites();
 setText("#portal-url", API_BASE);
 setText("#paircode", DEVICE_MAC);
-setText("#deviceid", "TV MAC Address • Enter this MAC on the portal");
+setText("#deviceid", "TV MAC Address � Enter this MAC on the portal");
 setText("#state", "CONNECTING...");
 setupSearch();
 setupRemoteControl();
@@ -594,7 +594,7 @@ function showOsd(channel, indexNum) {
   if (!osd) return;
   const now = new Date();
   const timeStr = now.toTimeString().slice(0, 5);
-  document.getElementById("osd-num").textContent = indexNum || "★";
+  document.getElementById("osd-num").textContent = indexNum || "?";
   document.getElementById("osd-title").textContent = channel.name || "Channel";
   document.getElementById("osd-group").textContent = (channel.group || "Live TV");
   document.getElementById("osd-clock").textContent = timeStr;
@@ -712,7 +712,7 @@ document.addEventListener("keydown", e => {
       showMessage("Removed from Favorites");
     } else {
       favorites.add(currentChannel.url);
-      showMessage("Added to Favorites ★");
+      showMessage("Added to Favorites ?");
     }
     saveFavorites();
     if (typeof renderCategories === "function") renderCategories();
@@ -741,7 +741,7 @@ document.addEventListener("keydown", e => {
 
   // Butoni Blu (406): Shfaq MAC Address & Status
   if (code === 406) {
-    showMessage("TV MAC: " + DEVICE_MAC + " · Portal: " + API_BASE);
+    showMessage("TV MAC: " + DEVICE_MAC + " � Portal: " + API_BASE);
     setTimeout(hideMessage, 5000);
     e.preventDefault();
   }
@@ -822,7 +822,7 @@ if (_prevRender) {
       const favBtn = document.createElement("button");
       favBtn.type = "button";
       favBtn.className = "favorite-button";
-      favBtn.textContent = favorites.has(channel.url) ? "★" : "☆";
+      favBtn.textContent = favorites.has(channel.url) ? "?" : "?";
       favBtn.addEventListener("click", () => {
         if (favorites.has(channel.url)) favorites.delete(channel.url);
         else favorites.add(channel.url);
@@ -1033,7 +1033,7 @@ playChannel = function(channel) {
   function removeTopFloatingButtons() {
     document.querySelectorAll("button, a").forEach(el => {
       const txt = (el.textContent || "").trim();
-      if (txt === "Fullscreen" || txt.endsWith("Fullscreen") || txt === "Reload" || txt.endsWith("Reload") || txt === "← Back" || txt === "Back") {
+      if (txt === "Fullscreen" || txt.endsWith("Fullscreen") || txt === "Reload" || txt.endsWith("Reload") || txt === "? Back" || txt === "Back") {
         const rect = el.getBoundingClientRect();
         if (rect.top < 140 && rect.width < 220) {
           el.style.display = "none";
@@ -1252,9 +1252,9 @@ function showSmartPlayerButtons(titleText, channel) {
   const msgEl = document.querySelector('#message, .message, [id*="message"]');
   if (msgEl) {
     msgEl.style.display = 'block';
-    let btns = `<a href="${vlcUrl}" style="display:inline-block; background:#ff8800; color:#fff; font-weight:bold; padding:12px 20px; border-radius:8px; text-decoration:none; margin:5px; font-size:15px;">▶ Hap me VLC</a>`;
+    let btns = `<a href="${vlcUrl}" style="display:inline-block; background:#ff8800; color:#fff; font-weight:bold; padding:12px 20px; border-radius:8px; text-decoration:none; margin:5px; font-size:15px;">? Hap me VLC</a>`;
     if (isAndroid) {
-      btns += `<a href="${androidIntentUrl}" style="display:inline-block; background:#00a8ff; color:#fff; font-weight:bold; padding:12px 20px; border-radius:8px; text-decoration:none; margin:5px; font-size:15px;">▶ ExoPlayer / MX / Tjetër</a>`;
+      btns += `<a href="${androidIntentUrl}" style="display:inline-block; background:#00a8ff; color:#fff; font-weight:bold; padding:12px 20px; border-radius:8px; text-decoration:none; margin:5px; font-size:15px;">? ExoPlayer / MX / Tjet�r</a>`;
     }
     msgEl.innerHTML = `<div style="text-align:center; padding:12px;"><div style="margin-bottom:8px; font-size:15px;">${titleText}</div><div>${btns}</div></div>`;
   }
