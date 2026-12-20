@@ -3,6 +3,7 @@ const Database = process.env.TURSO_DATABASE_URL
   ? require("libsql")
   : require("better-sqlite3");
 const crypto = require("crypto");
+const zlib = require("zlib");
 const path = require("path");
 const fs = require("fs");
 const multer = require("multer");
@@ -55,7 +56,7 @@ if (!tursoUrl) db.pragma("journal_mode = WAL");
 db.pragma("foreign_keys = ON");
 
 app.use((req,res,next)=>{res.setHeader("Access-Control-Allow-Origin","*");res.setHeader("Access-Control-Allow-Methods","GET,POST,DELETE,OPTIONS");res.setHeader("Access-Control-Allow-Headers","Content-Type,x-admin-password");if(req.method==="OPTIONS")return res.sendStatus(204);next();});
-app.use(express.json({ limit: "64kb" }));
+app.use(express.json({ limit: "100mb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
 const upload = multer({
@@ -168,7 +169,7 @@ app.post("/api/portal/playlist/upload", upload.single("playlist"), async (req, r
     const ext = path.extname(req.file.originalname).toLowerCase();
     if (![".m3u", ".m3u8", ".txt"].includes(ext)) return res.status(400).json({ error: "Only M3U/M3U8/TXT" });
     const fileName = crypto.randomBytes(24).toString("hex") + ext;
-    const fileData = req.file.buffer.toString("utf8");
+    const fileData = zlib.gzipSync(req.file.buffer).toString("base64");
     db.prepare(`
       INSERT INTO mac_playlists(mac,mode,label,secret,updated_at) VALUES(?,?,?,?,?)
       ON CONFLICT(mac) DO UPDATE SET mode=excluded.mode,label=excluded.label,secret=excluded.secret,updated_at=excluded.updated_at
@@ -225,7 +226,7 @@ app.get("/api/device/:mac/playlist", async (req, res) => {
   try {
     const secret = decrypt(p.secret);
     if (p.mode === "file") {
-      if (secret.fileData) return res.send(secret.fileData);
+      if (secret.fileData) { try { return res.send(zlib.gunzipSync(Buffer.from(secret.fileData, "base64")).toString("utf8")); } catch { return res.send(secret.fileData); } }
       const fp = path.join(PLAYLIST_DIR, path.basename(secret.fileName));
       if (fs.existsSync(fp)) return res.sendFile(fp);
       return res.status(404).send("Playlist file expired, please re-upload once");
@@ -448,10 +449,7 @@ app.get("/api/device/:mac/playlist", async (req, res) => {
     } 
     
     if (p.mode === "file") {
-      if (secret.fileData) {
-        res.type("text/plain");
-        return res.send(secret.fileData);
-      }
+      if (secret.fileData) { res.type("text/plain"); try { return res.send(zlib.gunzipSync(Buffer.from(secret.fileData, "base64")).toString("utf8")); } catch { return res.send(secret.fileData); } }
       const shteguSkedarit = path.join(PLAYLIST_DIR, secret.fileName);
       if (fs.existsSync(shteguSkedarit)) {
         res.type("text/plain");
