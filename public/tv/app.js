@@ -311,7 +311,7 @@ button.addEventListener("click", () => {
 const favorite = document.createElement("button");
     favorite.type = "button";
     favorite.className = "favorite-button";
-    favorite.textContent = favorites.has(getChannelKey(channel)) ? "Ã¢Ëœâ€¦" : "Ã¢Ëœâ€ ";
+    favorite.textContent = favorites.has(getChannelKey(channel)) ? "â˜…" : "â˜†";
     favorite.title = "Add to favorites";
 favorite.addEventListener("click", () => {
       const key = getChannelKey(channel);
@@ -334,29 +334,14 @@ currentChannel = channel;
 video.onerror = () => {
     const error = video.error;
     console.error("Video error:", error);
-    if (typeof showSmartPlayerButtons === "function" && /Android/i.test(navigator.userAgent)) {
-      showSmartPlayerButtons("Hape me player të jashtëm (" + channel.name + "):", channel);
-    } else {
-      showMessage("This stream could not be played. Error: " + (error ? error.code : "unknown"));
-    }
+    showMessage("This stream could not be played. Error: " + (error ? error.code : "unknown"));
   };
 video.onwaiting = () => showMessage("Buffering: " + channel.name);
   video.onstalled = () => {}; video.ontimeupdate = () => hideMessage();
   video.onplaying = () => hideMessage();
 setText("#current-channel", channel.name);
   showMessage("Loading: " + channel.name);
-  const uaStr = navigator.userAgent || '';
-  const isIOSDevice = /iPad|iPhone|iPod/.test(uaStr) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  if (isIOSDevice && typeof showSmartPlayerButtons === "function") {
-    const vlcHref = showSmartPlayerButtons(channel.name, channel);
-    if (vlcHref) window.location.href = vlcHref;
-    renderChannels();
-    return;
-  }
-  const finalPlayUrl = (window.location.protocol === 'https:' && /^http:\/\//i.test(channel.url))
-    ? '/api/stream-pipe?url=' + encodeURIComponent(channel.url)
-    : channel.url;
-  video.src = finalPlayUrl;
+video.src = channel.url;
   video.load();
 const result = video.play();
   if (result && typeof result.then === "function") {
@@ -516,7 +501,7 @@ window.nuhiIptvStarted = true;
 loadFavorites();
 setText("#portal-url", API_BASE);
 setText("#paircode", DEVICE_MAC);
-setText("#deviceid", "TV MAC Address • Enter this MAC on the portal");
+setText("#deviceid", "TV MAC Address ? Enter this MAC on the portal");
 setText("#state", "CONNECTING...");
 setupSearch();
 setupRemoteControl();
@@ -741,7 +726,7 @@ document.addEventListener("keydown", e => {
 
   // Butoni Blu (406): Shfaq MAC Address & Status
   if (code === 406) {
-    showMessage("TV MAC: " + DEVICE_MAC + " · Portal: " + API_BASE);
+    showMessage("TV MAC: " + DEVICE_MAC + " ? Portal: " + API_BASE);
     setTimeout(hideMessage, 5000);
     e.preventDefault();
   }
@@ -975,7 +960,7 @@ playChannel = function(channel) {
       document.getElementById("btn-tv-fs").onclick = () => window.toggleNativeFs(true);
       document.getElementById("btn-tv-reload").onclick = () => {
         if (window.AndroidPlayer) window.AndroidPlayer.stopStream();
-        const isTVDevice = /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|NetCast|Roku|Viera|Xbox|PlayStation/i.test(navigator.userAgent || "") || Boolean(window.tizen || window.webOS || window.AndroidPlayer); if (!isTVDevice) return; location.href = location.pathname + "?t=" + Date.now();
+        const isTVDev = /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|NetCast|Roku|Viera|Xbox|PlayStation/i.test(navigator.userAgent || "") || Boolean(window.tizen || window.webOS || window.AndroidPlayer); if (isTVDev) { location.href = location.pathname + "?t=" + Date.now(); }
       };
       document.getElementById("btn-tv-back").onclick = () => window.toggleNativeFs(false);
     }
@@ -1058,7 +1043,7 @@ playChannel = function(channel) {
     } else if (typeof initApp === "function") {
       initApp();
     } else {
-      const isTVDevice = /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|NetCast|Roku|Viera|Xbox|PlayStation/i.test(navigator.userAgent || "") || Boolean(window.tizen || window.webOS || window.AndroidPlayer); if (!isTVDevice) return; location.href = location.pathname + "?t=" + Date.now();
+      const isTVDev = /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|NetCast|Roku|Viera|Xbox|PlayStation/i.test(navigator.userAgent || "") || Boolean(window.tizen || window.webOS || window.AndroidPlayer); if (isTVDev) { location.href = location.pathname + "?t=" + Date.now(); }
     }
   }
 
@@ -1103,11 +1088,9 @@ playChannel = function(channel) {
 
 
 
-/* === SMART AUTO-CENTER NATIVE EXOPLAYER BOUNDS (ALL DEVICES) === */
+/* === PRECISE NATIVE EXOPLAYER BOUNDS === */
 (function() {
-  let lastBoundsKey = "";
-
-  window.syncExactNativePlayerBounds = function(force) {
+  function syncExactNativePlayerBounds() {
     if (!window.AndroidPlayer || typeof window.AndroidPlayer.setBounds !== "function") return;
     if (document.fullscreenElement || document.webkitFullscreenElement || window._nativeFs) return;
 
@@ -1117,53 +1100,28 @@ playChannel = function(channel) {
     const r = target.getBoundingClientRect();
     if (r.width <= 10 || r.height <= 10) return;
 
-    // Llogarit automatikisht raportin real te dritares se WebView-t (punon ne HD, FHD, 4K, Telefon, Tablet, TV)
-    const docW = document.documentElement.clientWidth || window.innerWidth || r.width;
-    const winW = window.innerWidth || docW;
-    const ratio = (docW > 0 && winW > 0) ? (winW / docW) : 1;
+    // P?rshtatje e sakt? e piksel?ve q? videoja t? rrij? 100% brenda korniz?s pa dal? jasht?
+    const dpr = window.devicePixelRatio || 1;
+    const scale = 1;
+    const inset = 2;
 
-    // Lexo trashesine e kornizes (border) qe videoja te mos mbuloje vijat anesore
-    const cs = window.getComputedStyle(target);
-    const bLeft = parseFloat(cs.borderLeftWidth) || 0;
-    const bTop = parseFloat(cs.borderTopWidth) || 0;
-    const bRight = parseFloat(cs.borderRightWidth) || 0;
-    const bBottom = parseFloat(cs.borderBottomWidth) || 0;
-
-    // Kompensim automatik i viewport-it (per TV TCL / Android Box / Telefon)
-    const vvLeft = window.visualViewport ? window.visualViewport.offsetLeft : 0;
-    const vvTop = window.visualViewport ? window.visualViewport.offsetTop : 0;
-
-    const x = Math.round((r.left + bLeft + vvLeft) * ratio);
-    const y = Math.round((r.top + bTop + vvTop) * ratio);
-    const w = Math.max(10, Math.round((r.width - bLeft - bRight) * ratio));
-    const h = Math.max(10, Math.round((r.height - bTop - bBottom) * ratio));
-
-    const key = `${x},${y},${w},${h}`;
-    if (!force && key === lastBoundsKey) return;
-    lastBoundsKey = key;
+    const x = Math.round((r.left + inset) * scale);
+    const y = Math.round((r.top + inset) * scale);
+    const w = Math.max(10, Math.round((r.width - inset * 2) * scale));
+    const h = Math.max(10, Math.round((r.height - inset * 2) * scale));
 
     try {
       window.AndroidPlayer.setBounds(x, y, w, h);
     } catch (e) {}
-  };
+  }
 
-  // Rifresko menjehere kur ndryshon madhesia, rrotullohet ekrani, ose ngarkohet lista
   window.addEventListener("DOMContentLoaded", () => {
-    [50, 200, 500, 1000, 2000].forEach(ms => setTimeout(() => window.syncExactNativePlayerBounds(true), ms));
+    setTimeout(syncExactNativePlayerBounds, 150);
+    setTimeout(syncExactNativePlayerBounds, 600);
+    setTimeout(syncExactNativePlayerBounds, 1500);
   });
-  window.addEventListener("resize", () => window.syncExactNativePlayerBounds(true));
-  window.addEventListener("orientationchange", () => setTimeout(() => window.syncExactNativePlayerBounds(true), 250));
-  if (window.visualViewport) {
-    window.visualViewport.addEventListener("resize", () => window.syncExactNativePlayerBounds(true));
-  }
-  if (typeof ResizeObserver !== "undefined") {
-    const ro = new ResizeObserver(() => window.syncExactNativePlayerBounds(true));
-    const checkTarget = setInterval(() => {
-      const el = document.querySelector(".video-container");
-      if (el) { ro.observe(el); clearInterval(checkTarget); }
-    }, 200);
-  }
-  setInterval(() => window.syncExactNativePlayerBounds(false), 600);
+  window.addEventListener("resize", syncExactNativePlayerBounds);
+  setInterval(syncExactNativePlayerBounds, 700);
 })();
 
 
@@ -1173,93 +1131,47 @@ playChannel = function(channel) {
 
 
 
-/* === AUTO-DETECT SMART TV PLATFORM (SAMSUNG TIZEN / LG WEBOS / TCL ANDROID TV) === */
-(function() {
-  const ua = (navigator.userAgent || "").toLowerCase();
-  const isSamsung = typeof window.tizen !== "undefined" || ua.includes("tizen");
-  const isLG = typeof window.webOS !== "undefined" || typeof window.PalmSystem !== "undefined" || ua.includes("web0s") || ua.includes("webos");
-  const isAndroid = Boolean(window.AndroidPlayer) || ua.includes("android");
-
-  window.NIPTV_PLATFORM = isSamsung ? "samsung" : (isLG ? "lg" : (isAndroid ? "android" : "web"));
-  document.documentElement.setAttribute("data-tv-platform", window.NIPTV_PLATFORM);
-
-  // 1. Samsung Tizen: regjistro automatikisht butonat e telekomandes (ngjyrat, CH+/-, Back)
-  if (isSamsung && window.tizen && window.tizen.tvinputdevice) {
-    const samsungKeys = [
-      "ColorF0Red", "ColorF1Green", "ColorF2Yellow", "ColorF3Blue",
-      "ChannelUp", "ChannelDown", "MediaPlayPause", "MediaPlay", "MediaPause", "MediaStop",
-      "0", "1", "2", "3", "4", "5", "6", "7", "8", "9"
-    ];
-    samsungKeys.forEach(k => {
-      try { window.tizen.tvinputdevice.registerKey(k); } catch (e) {}
-    });
-  }
-
-  // 2. Njoftim i shkurter i pajisjes se zbuluar dhe lidhje universale e telekomandes
-  window.addEventListener("keydown", (e) => {
-    const code = e.keyCode || e.which;
-    const key = e.key || "";
-
-    // Kontrollo nese u shtyp ndonje prej 4 ngjyrave ne cilindo TV (Samsung, LG, TCL, Sony, Philips)
-    if (code === 403 || code === 183 || key === "ColorF0Red" || key === "Red") {
-      if (currentChannel && !e._niptvHandled) {
-        e._niptvHandled = true;
-      }
+// Funksioni per auto-retry te kanaleve ne Android, LG dhe Samsung
+setInterval(function() {
+    var playerVideo = document.querySelector('video');
+    if (playerVideo) {
+        if (playerVideo.error || playerVideo.networkState === 3) {
+            console.log('Kanali ndaloi ose dha gabim. Po rifillon automatikisht...');
+            playerVideo.load();
+            playerVideo.play().catch(function(e){ console.log(e); });
+        }
     }
-    // Butoni Back ne Samsung (10009), LG (461) dhe Android (4 / 27)
-    if (code === 10009 || code === 461) {
-      if (document.fullscreenElement || document.webkitFullscreenElement) {
-        try { (document.exitFullscreen || document.webkitExitFullscreen).call(document); } catch (err) {}
-        e.preventDefault();
-      }
-    }
-  }, false);
-})();
+}, 3000);
 
-
-// === iOS / iPadOS Web App Optimization ===
+/* === iOS / iPadOS DIRECT STREAM READER === */
 (function() {
-  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
-    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const isIOS = /iPad|iPhone|iPod|CriOS|FxiOS/i.test(navigator.userAgent) || (!/Android/i.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
   if (!isIOS) return;
 
-  document.addEventListener('DOMContentLoaded', () => {
-    const v = document.getElementById('videoPlayer') || document.querySelector('video');
-    if (v) {
-      v.setAttribute('playsinline', '');
-      v.setAttribute('webkit-playsinline', '');
+  function openWithVlc(channel) {
+    if (!channel || !channel.url) return;
+
+    currentChannel = channel;
+    if (typeof setText === "function") {
+      setText("#now-playing-title", channel.name);
+      setText("#current-channel", channel.name);
     }
-  });
-})();
+    if (typeof renderChannels === "function") renderChannels();
+    if (typeof hideMessage === "function") hideMessage();
 
-function showSmartPlayerButtons(titleText, channel) {
-  const ua = navigator.userAgent || '';
-  const isIOS = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  const isAndroid = /Android/i.test(ua);
-
-  const tsUrl = channel.url
-    .replace(/extension=m3u8/gi, 'extension=ts')
-    .replace(/\.m3u8(\?|$)/gi, '.ts$1');
-
-  const vlcUrl = isIOS
-    ? 'vlc-x-callback://x-callback-url/stream?url=' + encodeURIComponent(tsUrl)
-    : 'vlc://' + tsUrl.replace(/^https?:\/\//i, '');
-
-  const androidIntentUrl = 'intent://' + tsUrl.replace(/^https?:\/\//i, '') +
-    '#Intent;scheme=' + (tsUrl.startsWith('https') ? 'https' : 'http') +
-    ';type=video/*;S.title=' + encodeURIComponent(channel.name) + ';end';
-
-  const msgEl = document.querySelector('#message, .message, [id*="message"]');
-  if (msgEl) {
-    msgEl.style.display = 'block';
-    let btns = `<a href="${vlcUrl}" style="display:inline-block; background:#ff8800; color:#fff; font-weight:bold; padding:12px 20px; border-radius:8px; text-decoration:none; margin:5px; font-size:15px;">? Hap me VLC</a>`;
-    if (isAndroid) {
-      btns += `<a href="${androidIntentUrl}" style="display:inline-block; background:#00a8ff; color:#fff; font-weight:bold; padding:12px 20px; border-radius:8px; text-decoration:none; margin:5px; font-size:15px;">? ExoPlayer / MX / Tjetër</a>`;
-    }
-    msgEl.innerHTML = `<div style="text-align:center; padding:12px;"><div style="margin-bottom:8px; font-size:15px;">${titleText}</div><div>${btns}</div></div>`;
+    window.location.href = "vlc://" + channel.url.trim();
   }
-  return vlcUrl;
-}
+
+  const hook = setInterval(() => {
+    if (typeof window.playChannel === "function" && !window.playChannel._iosOnlyVlc) {
+      window.playChannel = function(channel) {
+        openWithVlc(channel);
+      };
+      window.playChannel._iosOnlyVlc = true;
+      clearInterval(hook);
+    }
+  }, 100);
+})();
 
 /* === MOBILE SEPARATE VIEW (GROUPS TOGGLE) === */
 (function() {
@@ -1350,4 +1262,3 @@ function showSmartPlayerButtons(titleText, channel) {
   window.addEventListener("DOMContentLoaded", initMobileColorActions);
   setInterval(initMobileColorActions, 800);
 })();
-
