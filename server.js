@@ -168,11 +168,11 @@ app.post("/api/portal/playlist/upload", upload.single("playlist"), async (req, r
     const ext = path.extname(req.file.originalname).toLowerCase();
     if (![".m3u", ".m3u8", ".txt"].includes(ext)) return res.status(400).json({ error: "Only M3U/M3U8/TXT" });
     const fileName = crypto.randomBytes(24).toString("hex") + ext;
-    await fs.promises.writeFile(path.join(PLAYLIST_DIR, fileName), req.file.buffer);
+    const fileData = req.file.buffer.toString("utf8");
     db.prepare(`
       INSERT INTO mac_playlists(mac,mode,label,secret,updated_at) VALUES(?,?,?,?,?)
       ON CONFLICT(mac) DO UPDATE SET mode=excluded.mode,label=excluded.label,secret=excluded.secret,updated_at=excluded.updated_at
-    `).run(mac, "file", String(req.body.label || req.file.originalname).slice(0, 80), encrypt({ fileName }), now);
+    `).run(mac, "file", String(req.body.label || req.file.originalname).slice(0, 80), encrypt({ fileName, fileData }), now);
     res.json({ saved: true, mac });
   } catch {
     res.status(500).json({ error: "Upload failed" });
@@ -225,8 +225,10 @@ app.get("/api/device/:mac/playlist", async (req, res) => {
   try {
     const secret = decrypt(p.secret);
     if (p.mode === "file") {
+      if (secret.fileData) return res.send(secret.fileData);
       const fp = path.join(PLAYLIST_DIR, path.basename(secret.fileName));
-      return res.sendFile(fp);
+      if (fs.existsSync(fp)) return res.sendFile(fp);
+      return res.status(404).send("Playlist file expired, please re-upload once");
     }
     if (p.mode === "m3u") {
       let r = await fetch(secret.url, { headers: { "User-Agent": "IPTVSmartersPro" }, signal: AbortSignal.timeout(30000) });
@@ -446,6 +448,10 @@ app.get("/api/device/:mac/playlist", async (req, res) => {
     } 
     
     if (p.mode === "file") {
+      if (secret.fileData) {
+        res.type("text/plain");
+        return res.send(secret.fileData);
+      }
       const shteguSkedarit = path.join(PLAYLIST_DIR, secret.fileName);
       if (fs.existsSync(shteguSkedarit)) {
         res.type("text/plain");
