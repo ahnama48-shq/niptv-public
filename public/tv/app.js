@@ -975,7 +975,7 @@ playChannel = function(channel) {
       document.getElementById("btn-tv-fs").onclick = () => window.toggleNativeFs(true);
       document.getElementById("btn-tv-reload").onclick = () => {
         if (window.AndroidPlayer) window.AndroidPlayer.stopStream();
-        location.href = location.pathname + "?t=" + Date.now();
+        // Ndaluar auto-reload i faqes
       };
       document.getElementById("btn-tv-back").onclick = () => window.toggleNativeFs(false);
     }
@@ -1058,7 +1058,7 @@ playChannel = function(channel) {
     } else if (typeof initApp === "function") {
       initApp();
     } else {
-      location.href = location.pathname + "?t=" + Date.now();
+      // Ndaluar auto-reload i faqes
     }
   }
 
