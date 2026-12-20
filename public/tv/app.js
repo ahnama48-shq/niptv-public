@@ -975,7 +975,7 @@ playChannel = function(channel) {
       document.getElementById("btn-tv-fs").onclick = () => window.toggleNativeFs(true);
       document.getElementById("btn-tv-reload").onclick = () => {
         if (window.AndroidPlayer) window.AndroidPlayer.stopStream();
-        // Ndaluar auto-reload i faqes
+        const isTVDevice = /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|NetCast|Roku|Viera|Xbox|PlayStation/i.test(navigator.userAgent || "") || Boolean(window.tizen || window.webOS || window.AndroidPlayer); if (!isTVDevice) return; location.href = location.pathname + "?t=" + Date.now();
       };
       document.getElementById("btn-tv-back").onclick = () => window.toggleNativeFs(false);
     }
@@ -1058,7 +1058,7 @@ playChannel = function(channel) {
     } else if (typeof initApp === "function") {
       initApp();
     } else {
-      // Ndaluar auto-reload i faqes
+      const isTVDevice = /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|NetCast|Roku|Viera|Xbox|PlayStation/i.test(navigator.userAgent || "") || Boolean(window.tizen || window.webOS || window.AndroidPlayer); if (!isTVDevice) return; location.href = location.pathname + "?t=" + Date.now();
     }
   }
 
@@ -1260,3 +1260,94 @@ function showSmartPlayerButtons(titleText, channel) {
   }
   return vlcUrl;
 }
+
+/* === MOBILE SEPARATE VIEW (GROUPS TOGGLE) === */
+(function() {
+  const ua = navigator.userAgent || "";
+  const isTV = /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|NetCast|Roku|Viera|Xbox|PlayStation/i.test(ua);
+  const isPhone = !isTV && (
+    /iPhone|iPod|CriOS|FxiOS/i.test(ua) ||
+    (/Android/i.test(ua) && /Mobile/i.test(ua)) ||
+    (window.innerWidth <= 900 && navigator.maxTouchPoints > 1)
+  );
+
+  if (!isPhone) return;
+
+  function toggleMobileGroups() {
+    document.body.classList.toggle("show-groups");
+  }
+
+  function showMobileMacAddress() {
+    const mac = (typeof DEVICE_MAC !== "undefined" ? DEVICE_MAC : (document.getElementById("paircode")?.textContent || ""));
+    const portal = (typeof API_BASE !== "undefined" ? API_BASE : window.location.origin);
+    if (typeof showMessage === "function") {
+      showMessage("MAC: " + mac + "  |  " + portal);
+      clearTimeout(window._macToastTimer);
+      window._macToastTimer = setTimeout(() => {
+        if (typeof hideMessage === "function") hideMessage();
+      }, 6000);
+    } else {
+      alert("MAC Address: " + mac);
+    }
+  }
+
+  function initMobileColorActions() {
+    document.body.classList.add("mobile-view");
+
+    // Hiq butonin e vjeter blu te CHANNELS nese ekziston
+    const oldTopBtn = document.getElementById("btn-toggle-groups");
+    if (oldTopBtn) oldTopBtn.remove();
+
+    // Lidh butonin e kuq (dhe blu) per te hapur/mbyllur Grupet
+    const redBtn = document.getElementById("color-btn-red");
+    if (redBtn && !redBtn._mobileGroupsBound) {
+      redBtn.title = "Groups / Categories";
+      redBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleMobileGroups();
+      };
+      redBtn._mobileGroupsBound = true;
+    }
+
+    const blueBtn = document.getElementById("color-btn-blue");
+    if (blueBtn && !blueBtn._mobileGroupsBound) {
+      blueBtn.title = "Groups / Categories";
+      blueBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        toggleMobileGroups();
+      };
+      blueBtn._mobileGroupsBound = true;
+    }
+
+    // Lidh butonin e verdhe per te shfaqur MAC Address
+    const yellowBtn = document.getElementById("color-btn-yellow");
+    if (yellowBtn && !yellowBtn._mobileMacBound) {
+      yellowBtn.title = "MAC Address";
+      yellowBtn.onclick = function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        showMobileMacAddress();
+      };
+      yellowBtn._mobileMacBound = true;
+    }
+
+    // Kur zgjidhet nje grup, mbylle automatikisht panelin e grupeve
+    const catContainer = document.getElementById("categories");
+    if (catContainer && !catContainer._mobileBound) {
+      catContainer.addEventListener("click", function(e) {
+        if (e.target.closest("button, .category-item, div")) {
+          setTimeout(() => {
+            document.body.classList.remove("show-groups");
+          }, 80);
+        }
+      });
+      catContainer._mobileBound = true;
+    }
+  }
+
+  window.addEventListener("DOMContentLoaded", initMobileColorActions);
+  setInterval(initMobileColorActions, 800);
+})();
+
