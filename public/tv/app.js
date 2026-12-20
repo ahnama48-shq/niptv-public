@@ -1176,10 +1176,9 @@ setInterval(function() {
 /* === MOBILE SEPARATE VIEW (GROUPS TOGGLE) === */
 (function() {
   const ua = navigator.userAgent || "";
-  const isTV = /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|NetCast|Roku|Viera|Xbox|PlayStation/i.test(ua);
-  const isPhone = !isTV && (
-    /iPhone|iPod|CriOS|FxiOS/i.test(ua) ||
-    (/Android/i.test(ua) && /Mobile/i.test(ua)) ||
+  const isSamsungOrLG = /Tizen|Web0S|webOS|NetCast/i.test(ua) || Boolean(window.tizen || window.webOS || window.PalmSystem);
+  const isPhone = !isSamsungOrLG && (
+    /Android|iPhone|iPad|iPod|CriOS|FxiOS|Mobile/i.test(ua) ||
     (window.innerWidth <= 900 && navigator.maxTouchPoints > 1)
   );
 
