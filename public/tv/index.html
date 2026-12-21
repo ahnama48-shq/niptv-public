@@ -4,8 +4,372 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NIPTV</title>
-<link rel="stylesheet" href="style.css?v=1797729334">
-<style>#back_btn, .back-btn, .back_btn, #back-button, button[id*="back"] { opacity: 0 !important; pointer-events: none !important; width: 0 !important; height: 0 !important; padding: 0 !important; margin: 0 !important; position: absolute !important; }</style></head>
+<link rel="stylesheet" href="style.css?v=1797872621">
+<style>#back_btn, .back-btn, .back_btn, #back-button, button[id*="back"] { opacity: 0 !important; pointer-events: none !important; width: 0 !important; height: 0 !important; padding: 0 !important; margin: 0 !important; position: absolute !important; }</style>
+<style>
+  body.lg-view .playlist-bar {
+    display: none !important;
+  }
+  body.lg-view .tv-layout {
+    grid-template-columns: 420px 1fr !important;
+  }
+  body.lg-view .category-panel {
+    display: none !important;
+  }
+  body.lg-view.show-groups .category-panel {
+    display: flex !important;
+    flex-direction: column !important;
+    position: fixed !important;
+    top: 72px !important;
+    left: 24px !important;
+    bottom: 24px !important;
+    width: 340px !important;
+    z-index: 2147483647 !important;
+    background: #0f172a !important;
+    border: 2px solid #38bdf8 !important;
+    border-radius: 12px !important;
+    padding: 14px !important;
+    box-shadow: 0 15px 40px rgba(0, 0, 0, 0.95) !important;
+  }
+
+  body.lg-view #items > *:focus,
+  body.lg-view #categories > *:focus {
+    background: linear-gradient(90deg, rgba(37, 99, 235, 0.85), rgba(56, 189, 248, 0.55)) !important;
+    border-color: #38bdf8 !important;
+    outline: none !important;
+    box-shadow: 0 0 0 1px #38bdf8 !important;
+  }
+
+  /* Fullscreen i paster ne LG TV qe lejon Grupet, Info dhe shiritin e kanaleve siper videos */
+  body.lg-view.lg-fs-mode .video-container {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    max-width: none !important;
+    max-height: none !important;
+    z-index: 9000 !important;
+    background: #000000 !important;
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  body.lg-view.lg-fs-mode #player {
+    width: 100vw !important;
+    height: 100vh !important;
+    object-fit: contain !important;
+  }
+</style>
+<script>
+(function() {
+  var ua = navigator.userAgent || "";
+  var isSamsung = /Tizen/i.test(ua) || Boolean(window.tizen);
+  if (isSamsung) return;
+
+  // Ridrejto fullscreen-in e <video> ne modalitetin lg-fs-mode qe shigjetat dhe OSD te punojne siper videos
+  var origReqFs = Element.prototype.requestFullscreen || Element.prototype.webkitRequestFullscreen;
+  Element.prototype.requestFullscreen = function() {
+    if (document.body && document.body.classList.contains("lg-view")) {
+      document.body.classList.add("lg-fs-mode");
+      if (origReqFs && this !== document.getElementById("player")) {
+        return origReqFs.apply(document.documentElement, arguments);
+      }
+      return Promise.resolve();
+    }
+    return origReqFs ? origReqFs.apply(this, arguments) : Promise.resolve();
+  };
+  if (Element.prototype.webkitRequestFullscreen) {
+    Element.prototype.webkitRequestFullscreen = Element.prototype.requestFullscreen;
+  }
+
+  function getRows(selector) {
+    var box = document.querySelector(selector);
+    if (!box) return [];
+    var out = [];
+    for (var i = 0; i < box.children.length; i++) {
+      var el = box.children[i];
+      if (el && el.tagName !== "SCRIPT" && el.tagName !== "STYLE") {
+        out.push(el);
+      }
+    }
+    return out;
+  }
+
+  function triggerClick(el) {
+    if (!el) return;
+    var target = el.querySelector("button, a, .channel-name, .title, span") || el;
+    target.dispatchEvent(new MouseEvent("mousedown", { bubbles: true, cancelable: true, view: window }));
+    target.dispatchEvent(new MouseEvent("mouseup", { bubbles: true, cancelable: true, view: window }));
+    target.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true, view: window }));
+    if (typeof el.click === "function") el.click();
+  }
+
+  function isVideoFullscreen() {
+    if (document.body && document.body.classList.contains("lg-fs-mode")) return true;
+    if (document.fullscreenElement || document.webkitFullscreenElement) return true;
+    var vid = document.getElementById("player") || document.querySelector(".video-container");
+    if (vid) {
+      var r = vid.getBoundingClientRect();
+      if (r.width >= window.innerWidth * 0.88 && r.height >= window.innerHeight * 0.88) return true;
+    }
+    return false;
+  }
+
+  function exitVideoFullscreen() {
+    if (document.body) document.body.classList.remove("lg-fs-mode");
+    if (document.fullscreenElement && document.exitFullscreen) {
+      document.exitFullscreen().catch(function(){});
+    } else if (document.webkitFullscreenElement && document.webkitExitFullscreen) {
+      document.webkitExitFullscreen();
+    }
+  }
+
+  function showOsdBanner(title, subtitle) {
+    var old = document.getElementById("lg-osd-banner");
+    if (old) old.remove();
+    var div = document.createElement("div");
+    div.id = "lg-osd-banner";
+    div.style.cssText = "position:fixed;bottom:36px;left:50%;transform:translateX(-50%);z-index:2147483647;background:rgba(15,23,42,0.95);border:2px solid #38bdf8;border-radius:12px;padding:14px 28px;color:#fff;text-align:center;box-shadow:0 12px 35px rgba(0,0,0,0.9);min-width:340px;";
+    div.innerHTML = "<div style='font-size:20px;font-weight:800;color:#ffffff;'>" + title + "</div>" +
+                    (subtitle ? "<div style='font-size:13px;color:#38bdf8;margin-top:4px;'>" + subtitle + "</div>" : "");
+    document.body.appendChild(div);
+    clearTimeout(window._lgOsdTimer);
+    window._lgOsdTimer = setTimeout(function() {
+      var b = document.getElementById("lg-osd-banner");
+      if (b) b.remove();
+    }, 3500);
+  }
+
+  function toggleMacPopup() {
+    var existing = document.getElementById("lg-mac-popup");
+    if (existing) {
+      existing.remove();
+      return;
+    }
+    var macVal = (typeof DEVICE_MAC !== "undefined" && DEVICE_MAC) ? DEVICE_MAC : (localStorage.getItem("niptv_mac") || "00:1A:79:D6:FC:DF");
+    var portalVal = (typeof API_BASE !== "undefined" && API_BASE) ? API_BASE : "https://niptv-server.onrender.com";
+    var box = document.createElement("div");
+    box.id = "lg-mac-popup";
+    box.style.cssText = "position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;background:#0f172a;border:2px solid #eab308;border-radius:14px;padding:24px 36px;text-align:center;color:#f8fafc;box-shadow:0 20px 50px rgba(0,0,0,0.92);min-width:360px;";
+    box.innerHTML = "<div style='font-size:13px;letter-spacing:1.5px;color:#eab308;font-weight:700;margin-bottom:8px;'>DEVICE INFORMATION</div>" +
+                    "<div style='font-size:14px;color:#94a3b8;'>TV MAC Address</div>" +
+                    "<div style='font-size:28px;font-weight:800;letter-spacing:2px;color:#ffffff;margin:6px 0 14px 0;'>" + macVal + "</div>" +
+                    "<div style='font-size:13px;color:#94a3b8;'>Portal: <b style='color:#38bdf8;'>" + portalVal + "</b></div>";
+    document.body.appendChild(box);
+    clearTimeout(window._lgMacTimer);
+    window._lgMacTimer = setTimeout(function() {
+      var el = document.getElementById("lg-mac-popup");
+      if (el) el.remove();
+    }, 6000);
+  }
+
+  function applyLG() {
+    if (!document.body) return;
+    if (document.body.classList.contains("mobile-view")) return;
+    document.body.classList.add("lg-view");
+
+    // Nese <video> eshte ne native fullscreen, kalojme ne lg-fs-mode qe shiritat te duken siper videos
+    if (document.fullscreenElement && document.fullscreenElement.id === "player") {
+      document.exitFullscreen().catch(function(){});
+      document.body.classList.add("lg-fs-mode");
+    }
+
+    var hints = document.getElementById("color-hints");
+    if (hints && hints.innerHTML.indexOf("MAC Info") !== -1) {
+      hints.innerHTML = hints.innerHTML.replace("MAC Info", "Groups").replace("Fullscreen", "MAC Info");
+    }
+
+    var vidBox = document.querySelector(".video-container");
+    if (vidBox && !vidBox._lgFsBound) {
+      vidBox.addEventListener("dblclick", function() {
+        document.body.classList.toggle("lg-fs-mode");
+      });
+      vidBox._lgFsBound = true;
+    }
+
+    if (!window._lgInitialFocus && !document.body.classList.contains("show-groups")) {
+      var chs = getRows("#items");
+      if (chs.length > 0) {
+        for (var i = 0; i < chs.length; i++) chs[i].setAttribute("tabindex", "0");
+        chs[0].focus();
+        window._lgCurrentIndex = 0;
+        window._lgInitialFocus = true;
+      }
+    }
+
+    var catBox = document.getElementById("categories");
+    if (catBox && !catBox._lgBound) {
+      catBox.addEventListener("click", function(e) {
+        if (e.target && e.target !== catBox) {
+          setTimeout(function() {
+            document.body.classList.remove("show-groups");
+            var chs = getRows("#items");
+            if (chs.length > 0) {
+              for (var i = 0; i < chs.length; i++) chs[i].setAttribute("tabindex", "0");
+              chs[0].focus();
+              window._lgCurrentIndex = 0;
+            }
+          }, 120);
+        }
+      });
+      catBox._lgBound = true;
+    }
+  }
+
+  window.addEventListener("keydown", function(e) {
+    if (!document.body || !document.body.classList.contains("lg-view")) return;
+    if (document.body.classList.contains("mobile-view")) return;
+
+    var code = e.keyCode || e.which;
+    var groupsOpen = document.body.classList.contains("show-groups");
+    var full = isVideoFullscreen();
+    var activeTag = document.activeElement ? document.activeElement.tagName : "";
+
+    // Shigjeta Majtas (37) ose Butoni Blu (406): Hap / Mbyll Grupet
+    if (code === 37 || e.key === "ArrowLeft" || code === 406 || e.key === "ColorF3Blue" || e.key === "Blue") {
+      if (activeTag === "INPUT" && (code === 37 || e.key === "ArrowLeft")) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var macBox = document.getElementById("lg-mac-popup");
+      if (macBox) macBox.remove();
+      document.body.classList.toggle("show-groups");
+      var listL = document.body.classList.contains("show-groups") ? getRows("#categories") : getRows("#items");
+      if (listL.length > 0) {
+        for (var i = 0; i < listL.length; i++) listL[i].setAttribute("tabindex", "0");
+        listL[0].focus();
+      }
+      return;
+    }
+
+    // Shigjeta Djathtas (39) ose Butoni i Verdhe (405): Shfaq / Mbyll MAC Info
+    if (code === 39 || e.key === "ArrowRight" || code === 405 || e.key === "ColorF2Yellow" || e.key === "Yellow") {
+      if (activeTag === "INPUT" && (code === 39 || e.key === "ArrowRight")) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (groupsOpen && (code === 39 || e.key === "ArrowRight")) {
+        document.body.classList.remove("show-groups");
+        var chR = getRows("#items");
+        if (chR.length > 0) chR[0].focus();
+        return;
+      }
+      toggleMacPopup();
+      return;
+    }
+
+    // Shigjetat Lart (38) dhe Poshte (40) ose CH+ (427) / CH- (428)
+    if (code === 38 || code === 40 || code === 427 || code === 428) {
+      if (activeTag === "INPUT" && code === 38) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      var isDown = (code === 40 || code === 428);
+
+      if (groupsOpen) {
+        var cats = getRows("#categories");
+        if (cats.length > 0) {
+          for (var i = 0; i < cats.length; i++) cats[i].setAttribute("tabindex", "0");
+          var cIdx = cats.indexOf(document.activeElement);
+          cIdx = (cIdx === -1) ? 0 : (isDown ? (cIdx + 1) % cats.length : (cIdx - 1 + cats.length) % cats.length);
+          cats[cIdx].focus();
+          cats[cIdx].scrollIntoView({ block: "nearest" });
+        }
+        return;
+      }
+
+      if (full) {
+        var fChs = getRows("#items");
+        if (fChs.length > 0) {
+          var curIdx = (typeof window._lgCurrentIndex === "number") ? window._lgCurrentIndex : 0;
+          var nextIdx = isDown ? (curIdx + 1) % fChs.length : (curIdx - 1 + fChs.length) % fChs.length;
+          window._lgCurrentIndex = nextIdx;
+          triggerClick(fChs[nextIdx]);
+          var chTitle = (fChs[nextIdx].textContent || "").replace(/[\u2605\u2606]/g, "").trim();
+          showOsdBanner(chTitle || ("Channel " + (nextIdx + 1)), "▲ / ▼ Switch Channel  •  ◄ Groups  •  ► Info");
+        }
+        return;
+      }
+
+      // Ekran normal: leviz vetem NJE drite blu ne listen e kanaleve
+      var list = getRows("#items");
+      if (list.length > 0) {
+        for (var i = 0; i < list.length; i++) list[i].setAttribute("tabindex", "0");
+        var idx = list.indexOf(document.activeElement);
+        if (idx === -1) {
+          idx = isDown ? 0 : list.length - 1;
+        } else {
+          idx = isDown ? (idx + 1) % list.length : (idx - 1 + list.length) % list.length;
+        }
+        window._lgCurrentIndex = idx;
+        list[idx].focus();
+        list[idx].scrollIntoView({ block: "nearest" });
+      }
+      return;
+    }
+
+    // Butoni OK (13)
+    if (code === 13) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+
+      if (groupsOpen) {
+        var curCat = document.activeElement;
+        if (curCat && curCat.closest("#categories")) {
+          triggerClick(curCat);
+        }
+        return;
+      }
+
+      if (full) {
+        var curChEl = document.getElementById("current-channel");
+        var name = curChEl ? curChEl.textContent : "Live Channel";
+        showOsdBanner(name, "▲ / ▼ Switch Channel  •  ◄ Groups  •  ► Info  •  BACK Exit Fullscreen");
+        return;
+      }
+
+      var cur = document.activeElement;
+      if (cur && cur.closest("#items")) {
+        var allCh = getRows("#items");
+        var selIdx = allCh.indexOf(cur);
+        if (selIdx !== -1) window._lgCurrentIndex = selIdx;
+        triggerClick(cur);
+      }
+      return;
+    }
+
+    // Butoni Back (461 / Escape / Backspace)
+    if (code === 461 || e.key === "Backspace" || e.key === "Escape") {
+      var macOpen = document.getElementById("lg-mac-popup");
+      if (macOpen) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        macOpen.remove();
+        return;
+      }
+      if (groupsOpen) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        document.body.classList.remove("show-groups");
+        if (!full) {
+          var chBack = getRows("#items");
+          if (chBack.length > 0) chBack[0].focus();
+        }
+        return;
+      }
+      if (full) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        exitVideoFullscreen();
+        var chExit = getRows("#items");
+        var idxExit = (typeof window._lgCurrentIndex === "number" && chExit[window._lgCurrentIndex]) ? window._lgCurrentIndex : 0;
+        if (chExit[idxExit]) chExit[idxExit].focus();
+        return;
+      }
+    }
+  }, true);
+
+  setInterval(applyLG, 300);
+})();
+</script>
+</head>
 <body tabindex="0">
 
 <header class="topbar">
@@ -39,7 +403,7 @@
       <b>LIVE TELEVISION</b>
       <div id="playlist-info">Loading playlist...</div>
     </div>
-    <div class="live-indicator">&#9679; LIVE</div>
+    <div class="live-indicator">● LIVE</div>
   </div>
 
   <div class="tv-layout">
@@ -92,29 +456,6 @@
 
 </main>
 
-<script src="app.js?v=1797729334"></script>
+<script src="app.js?v=1797872621"></script>
 </body>
 </html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
