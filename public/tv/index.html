@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>NIPTV</title>
-<link rel="stylesheet" href="style.css?v=1797872621">
+<link rel="stylesheet" href="style.css?v=1797884406">
 <style>#back_btn, .back-btn, .back_btn, #back-button, button[id*="back"] { opacity: 0 !important; pointer-events: none !important; width: 0 !important; height: 0 !important; padding: 0 !important; margin: 0 !important; position: absolute !important; }</style>
 <style>
   body.lg-view .playlist-bar {
@@ -62,9 +62,7 @@
 </style>
 <script>
 (function() {
-  var ua = navigator.userAgent || "";
-  var isSamsung = /Tizen/i.test(ua) || Boolean(window.tizen);
-  if (isSamsung) return;
+  // Aktivizuar per LG webOS dhe Samsung Tizen TV
 
   // Ridrejto fullscreen-in e <video> ne modalitetin lg-fs-mode qe shigjetat dhe OSD te punojne siper videos
   var origReqFs = Element.prototype.requestFullscreen || Element.prototype.webkitRequestFullscreen;
@@ -336,7 +334,7 @@
     }
 
     // Butoni Back (461 / Escape / Backspace)
-    if (code === 461 || e.key === "Backspace" || e.key === "Escape") {
+    if (code === 461 || code === 10009 || e.key === "Backspace" || e.key === "Escape") {
       var macOpen = document.getElementById("lg-mac-popup");
       if (macOpen) {
         e.preventDefault();
@@ -456,6 +454,6 @@
 
 </main>
 
-<script src="app.js?v=1797872621"></script>
+<script src="app.js?v=1797884406"></script>
 </body>
 </html>
