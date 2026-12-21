@@ -1,0 +1,288 @@
+﻿* {
+  box-sizing: border-box;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #080d1b;
+  --card: #121e34;
+  --card2: #172640;
+  --border: #293b59;
+  --text: #f4f6ff;
+  --muted: #9eacc5;
+  --purple: #8055ee;
+  --blue: #2397b8;
+}
+
+html {
+  width: 100%;
+  overflow-x: hidden;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  width: 100%;
+  overflow-x: hidden;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
+.hidden {
+  display: none !important;
+}
+
+header {
+  width: 100%;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 22px 24px;
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  border-bottom: 1px solid rgba(255,255,255,.07);
+}
+
+.mark {
+  width: 44px;
+  height: 44px;
+  flex: 0 0 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: linear-gradient(135deg,var(--purple),var(--blue));
+  color: white;
+  font-size: 25px;
+  font-weight: 900;
+}
+
+header b {
+  display: block;
+  font-size: 19px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+header small {
+  display: block;
+  color: var(--muted);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+main {
+  width: min(100% - 40px, 900px);
+  margin: 38px auto;
+}
+
+.intro {
+  margin-bottom: 35px;
+}
+
+.tag {
+  color: #4de1e9;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  margin-bottom: 12px;
+}
+
+.intro h1 {
+  font-size: clamp(34px, 6vw, 55px);
+  line-height: 1.12;
+  letter-spacing: -1.5px;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.intro h1 em {
+  color: #a78bfa;
+  font-style: normal;
+}
+
+.intro p {
+  color: #aab8d0;
+  font-size: 16px;
+  margin-top: 17px;
+}
+
+.panel {
+  width: 100%;
+  min-width: 0;
+  margin: 18px 0;
+  padding: 25px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 15px;
+  box-shadow: 0 12px 35px rgba(0,0,0,.14);
+}
+
+.panel h2 {
+  font-size: 20px;
+  margin: 0 0 18px;
+}
+
+label {
+  display: block;
+  margin: 14px 0;
+  color: #dce5f8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin-top: 8px;
+  padding: 14px;
+  background: #0b1427;
+  color: white;
+  border: 1px solid #3a4d6c;
+  border-radius: 9px;
+  font-size: 15px;
+  outline: none;
+}
+
+input:focus {
+  border-color: #9271ff;
+  box-shadow: 0 0 0 3px rgba(128,85,238,.15);
+}
+
+input::placeholder {
+  color: #71819d;
+}
+
+button {
+  border: 0;
+  border-radius: 9px;
+  padding: 13px 21px;
+  background: linear-gradient(110deg,var(--purple),var(--blue));
+  color: white;
+  font-size: 14px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: opacity .2s, transform .2s;
+}
+
+button:hover {
+  opacity: .9;
+  transform: translateY(-1px);
+}
+
+button:disabled {
+  opacity: .4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.switch {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 20px 0;
+}
+
+.switch button {
+  background: #263854;
+  color: #e4ebf9;
+}
+
+.switch button.active {
+  background: linear-gradient(110deg,var(--purple),var(--blue));
+}
+
+#save {
+  margin-top: 12px;
+  width: 100%;
+}
+
+.msg {
+  min-height: 20px;
+  margin: 12px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.msg.ok {
+  color: #42d69b;
+}
+
+.msg.error {
+  color: #ff747e;
+}
+
+footer {
+  padding: 30px 10px;
+  text-align: center;
+  color: #71819d;
+  font-size: 12px;
+}
+
+@media (max-width: 600px) {
+  header {
+    padding: 17px 16px;
+  }
+
+  main {
+    width: calc(100% - 28px);
+    margin: 25px auto;
+  }
+
+  .intro h1 {
+    font-size: 36px;
+  }
+
+  .panel {
+    padding: 19px 16px;
+  }
+
+  .switch button {
+    flex: 1;
+    padding: 12px 8px;
+  }
+}
+
+/* =========================================================
+   NDRYSHIMET E KËRKUARA PA PREKUR ASGJË TJETËR 
+   ========================================================= */
+
+/* 1. Fshehja e saktë e butonave Fullscreen, Reload dhe Back (Triali nuk preket) */
+header div[style*="flex"] button,
+button:has(svg), 
+.topbar nav button,
+header button,
+.topbar div button,
+[onclick*="fullscreen"], [onclick*="reload"], [onclick*="back"] {
+    display: none !important;
+}
+
+/* Nëse butonat janë strukturuar si elemente lundruese në të djathtë */
+div[style*="flex-direction"] div[style*="flex"] button {
+    display: none !important;
+}
+
+/* Sigurohemi që teksti TRIAL në të djathtë të mos fshihet */
+div:has(span), span, .trial, [class*="TRIAL"], [class*="trial"], .trial-status {
+    display: block !important;
+}
+
+/* 2. Largimi i plotë i tekstit njoftues në fund të ekranit (Footer) */
+footer, 
+.footer, 
+main + div,
+div[style*="position: absolute"]:has(span),
+div[style*="fixed"]:contains("media player"),
+p:contains("media player"),
+.footer-text {
+    display: none !important;
+}
+
+
+/* Rikthimi i butonave Save dhe Delete në formular */
+#playlist-form #save,
+#playlist-form #delete-btn {
+    display: inline-block !important;
+}

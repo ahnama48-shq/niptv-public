@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pagesa NIPTV</title>
+    <!-- LINKU I VERTETE ZYRTAR I LIBRARISE PADDLE V3 -->
+    <script src="https://paddle.com"></script>
+</head>
+<body style="font-family: Arial, sans-serif; text-align: center; padding-top: 50px; background-color: #f9f9f9;">
+
+    <h2>Abonimi Juaj NIPTV</h2>
+    <p>Kliko butonin me poshte per te kryer pagesen prej 9.90 EUR me karte ose PayPal.</p>
+    
+    <button id="pay-button" style="padding: 15px 30px; font-size: 18px; background-color: #000; color: #fff; border: none; border-radius: 5px; cursor: pointer; font-weight: bold; box-shadow: 0 4px 6px rgba(0,0,0,0.1);">
+        Paguaj Tani
+    </button>
+
+    <script>
+        // Inicializimi i sakte i Paddle v3 ne Sandbox
+        Paddle.Environment.set("sandbox");
+        Paddle.Initialize({ 
+            token: "live_691112840335955de42eaeb8933",
+            seller: 504720 
+        });
+
+        document.getElementById('pay-button').addEventListener('click', function() {
+            Paddle.Checkout.open({
+                settings: {
+                    displayMode: "overlay",
+                    theme: "dark",
+                    locale: "en"
+                },
+                items: [{
+                    priceId: "pri_01m9w1tgpm3ebz01btz72jb0bw",
+                    quantity: 1
+                }]
+            });
+        });
+    </script>
+</body>
+</html>

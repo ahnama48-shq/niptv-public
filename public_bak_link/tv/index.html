@@ -1,0 +1,100 @@
+﻿<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NIPTV</title>
+<link rel="stylesheet" href="style.css?v=16">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="logo">N</div>
+    <div>
+      <b>NIPTV</b>
+      <small>CLASSIC TELEVISION</small>
+    </div>
+  </div>
+  <div id="state">CONNECTING...</div>
+</header>
+
+<main class="shell">
+
+<section id="pair" class="hero">
+  <h1>NIPTV</h1>
+  <p>Your television. Your playlist.</p>
+  <div class="pairbox">
+    <small>DEVICE CONNECTION</small>
+    <strong id="paircode">AUTOMATIC</strong>
+    <small id="deviceid">Automatic shared installation</small>
+  </div>
+  <p>Portal: <span id="portal-url"></span></p>
+</section>
+
+<section id="home" class="hidden">
+
+  <div class="playlist-bar">
+    <div>
+      <b>LIVE TELEVISION</b>
+      <div id="playlist-info">Loading playlist...</div>
+    </div>
+    <div class="live-indicator">&#9679; LIVE</div>
+  </div>
+
+  <div class="tv-layout">
+
+    <aside class="category-panel">
+      <div class="panel-title">CATEGORIES</div>
+      <div id="categories" class="categories"></div>
+    </aside>
+
+    <section class="channel-panel">
+      <div class="panel-title">CHANNELS</div>
+      <input
+        id="search"
+        type="text"
+        placeholder="Search channels..."
+        autocomplete="off"
+      >
+      <div id="items" class="items"></div>
+    </section>
+
+    <section class="player-panel">
+      <div class="panel-title">NOW PLAYING</div>
+
+      <div class="video-container">
+        <video
+          id="player"
+          autoplay
+          playsinline
+        ></video>
+        <div id="video-message">
+          Select a channel to play
+        </div>
+      </div>
+
+      <div class="now-playing">
+        <div class="playing-dot"></div>
+        <div>
+          <small>SELECTED CHANNEL</small>
+          <b id="current-channel">No channel selected</b>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</section>
+
+<footer>
+  NIPTV &bull; CLASSIC EDITION
+</footer>
+
+</main>
+
+<script src="app.js?v=16"></script>
+</body>
+</html>
+
+
+

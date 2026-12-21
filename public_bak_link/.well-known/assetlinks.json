@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.niptv.app",
+    "sha256_cert_fingerprints": ["58:02:84:DB:04:E9:54:3C:18:AC:13:32:4C:85:AE:0C:AD:CE:8A:55:6E:03:0E:3D:E9:68:D5:F3:7F:3B:D8:25"]
+  }
+}]
