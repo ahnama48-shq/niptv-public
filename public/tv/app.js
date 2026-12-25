@@ -1,6 +1,36 @@
+window.__niptvPlaySmart = function(video, rawUrl, channelName) {
+  if (window.__niptvHls) { try { window.__niptvHls.destroy(); } catch(e){} window.__niptvHls = null; }
+  if (window.__niptvTs) { try { window.__niptvTs.destroy(); } catch(e){} window.__niptvTs = null; }
+  
+  const cleanUrl = String(rawUrl || "").trim();
+  const useTunnel = (!window.AndroidPlayer && window.location.protocol === "https:" && cleanUrl.startsWith("http://"));
+  const finalUrl = useTunnel ? (API_BASE + "/api/stream-pipe?url=" + encodeURIComponent(cleanUrl)) : cleanUrl;
+  const isHls = cleanUrl.toLowerCase().includes(".m3u8");
+
+  if (!window.AndroidPlayer && isHls && window.Hls && Hls.isSupported()) {
+    const hls = new Hls({ enableWorker: true, lowLatencyMode: true });
+    window.__niptvHls = hls;
+    hls.loadSource(finalUrl);
+    hls.attachMedia(video);
+    hls.on(Hls.Events.MANIFEST_PARSED, () => video.play().catch(()=>{}));
+    return true;
+  }
+  if (!window.AndroidPlayer && !isHls && window.mpegts && mpegts.getFeatureList().mseLivePlayback) {
+    const ts = mpegts.createPlayer({ type: "mpegts", isLive: true, url: finalUrl });
+    window.__niptvTs = ts;
+    ts.attachMediaElement(video);
+    ts.load();
+    ts.play().catch(()=>{});
+    return true;
+  }
+  video.src = finalUrl;
+  video.load();
+  video.play().catch(()=>{});
+  return true;
+};
 "use strict";
 
-const API_BASE = "https://niptv-server.onrender.com";
+const API_BASE = (typeof window !== "undefined" && window.location && /^https?:/.test(window.location.protocol) && window.location.hostname.includes("niptvapp")) ? window.location.origin : "https://niptvapp.xyz";
 const MAC_STORAGE_KEY = "nuhi-iptv-mac-address";
 const FAVORITES_KEY = "nuhi-iptv-favorites";
 
@@ -311,7 +341,7 @@ button.addEventListener("click", () => {
 const favorite = document.createElement("button");
     favorite.type = "button";
     favorite.className = "favorite-button";
-    favorite.textContent = favorites.has(getChannelKey(channel)) ? "★" : "☆";
+    favorite.textContent = favorites.has(getChannelKey(channel)) ? "â˜…" : "â˜†";
     favorite.title = "Add to favorites";
 favorite.addEventListener("click", () => {
       const key = getChannelKey(channel);
@@ -341,9 +371,7 @@ video.onwaiting = () => showMessage("Buffering: " + channel.name);
   video.onplaying = () => hideMessage();
 setText("#current-channel", channel.name);
   showMessage("Loading: " + channel.name);
-video.src = channel.url;
-  video.load();
-const result = video.play();
+window.__niptvPlaySmart(video, channel.url, channel.name); const result = null;
   if (result && typeof result.then === "function") {
     result.catch(error => {
       console.error("Playback error:", error);
@@ -501,7 +529,7 @@ window.nuhiIptvStarted = true;
 loadFavorites();
 setText("#portal-url", API_BASE);
 setText("#paircode", DEVICE_MAC);
-setText("#deviceid", "TV MAC Address ? Enter this MAC on the portal");
+setText("#deviceid", "TV MAC Address � Enter this MAC on the portal");
 setText("#state", "CONNECTING...");
 setupSearch();
 setupRemoteControl();
@@ -726,7 +754,7 @@ document.addEventListener("keydown", e => {
 
   // Butoni Blu (406): Shfaq MAC Address & Status
   if (code === 406) {
-    showMessage("TV MAC: " + DEVICE_MAC + " ? Portal: " + API_BASE);
+    showMessage("TV MAC: " + DEVICE_MAC + " � Portal: " + API_BASE);
     setTimeout(hideMessage, 5000);
     e.preventDefault();
   }
@@ -960,7 +988,7 @@ playChannel = function(channel) {
       document.getElementById("btn-tv-fs").onclick = () => window.toggleNativeFs(true);
       document.getElementById("btn-tv-reload").onclick = () => {
         if (window.AndroidPlayer) window.AndroidPlayer.stopStream();
-        const isTVDev = /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|NetCast|Roku|Viera|Xbox|PlayStation/i.test(navigator.userAgent || "") || Boolean(window.tizen || window.webOS || window.AndroidPlayer); if (isTVDev) { location.href = location.pathname + "?t=" + Date.now(); }
+        location.href = location.pathname + "?t=" + Date.now();
       };
       document.getElementById("btn-tv-back").onclick = () => window.toggleNativeFs(false);
     }
@@ -1043,7 +1071,7 @@ playChannel = function(channel) {
     } else if (typeof initApp === "function") {
       initApp();
     } else {
-      const isTVDev = /Tizen|Web0S|webOS|SMART-TV|SmartTV|AFT|BRAVIA|NetCast|Roku|Viera|Xbox|PlayStation/i.test(navigator.userAgent || "") || Boolean(window.tizen || window.webOS || window.AndroidPlayer); if (isTVDev) { location.href = location.pathname + "?t=" + Date.now(); }
+      location.href = location.pathname + "?t=" + Date.now();
     }
   }
 
@@ -1100,7 +1128,7 @@ playChannel = function(channel) {
     const r = target.getBoundingClientRect();
     if (r.width <= 10 || r.height <= 10) return;
 
-    // P?rshtatje e sakt? e piksel?ve q? videoja t? rrij? 100% brenda korniz?s pa dal? jasht?
+    // P�rshtatje e sakt� e piksel�ve q� videoja t� rrij� 100% brenda korniz�s pa dal� jasht�
     const dpr = window.devicePixelRatio || 1;
     const scale = 1;
     const inset = 2;
@@ -1135,7 +1163,7 @@ playChannel = function(channel) {
 setInterval(function() {
     var playerVideo = document.querySelector('video');
     if (playerVideo) {
-        if (playerVideo.error || playerVideo.networkState === 3) {
+        if (false && (playerVideo.error || playerVideo.networkState === 3)) {
             console.log('Kanali ndaloi ose dha gabim. Po rifillon automatikisht...');
             playerVideo.load();
             playerVideo.play().catch(function(e){ console.log(e); });
@@ -1173,91 +1201,3 @@ setInterval(function() {
   }, 100);
 })();
 
-/* === MOBILE SEPARATE VIEW (GROUPS TOGGLE) === */
-(function() {
-  const ua = navigator.userAgent || "";
-  const isSamsungOrLG = /Tizen|Web0S|webOS|NetCast/i.test(ua) || Boolean(window.tizen || window.webOS || window.PalmSystem);
-  const isPhone = !isSamsungOrLG && (
-    /Android|iPhone|iPad|iPod|CriOS|FxiOS|Mobile/i.test(ua) ||
-    (window.innerWidth <= 900 && navigator.maxTouchPoints > 1)
-  );
-
-  if (!isPhone) return;
-
-  function toggleMobileGroups() {
-    document.body.classList.toggle("show-groups");
-  }
-
-  function showMobileMacAddress() {
-    const mac = (typeof DEVICE_MAC !== "undefined" ? DEVICE_MAC : (document.getElementById("paircode")?.textContent || ""));
-    const portal = (typeof API_BASE !== "undefined" ? API_BASE : window.location.origin);
-    if (typeof showMessage === "function") {
-      showMessage("MAC: " + mac + "  |  " + portal);
-      clearTimeout(window._macToastTimer);
-      window._macToastTimer = setTimeout(() => {
-        if (typeof hideMessage === "function") hideMessage();
-      }, 6000);
-    } else {
-      alert("MAC Address: " + mac);
-    }
-  }
-
-  function initMobileColorActions() {
-    document.body.classList.add("mobile-view");
-
-    // Hiq butonin e vjeter blu te CHANNELS nese ekziston
-    const oldTopBtn = document.getElementById("btn-toggle-groups");
-    if (oldTopBtn) oldTopBtn.remove();
-
-    // Lidh butonin e kuq (dhe blu) per te hapur/mbyllur Grupet
-    const redBtn = document.getElementById("color-btn-red");
-    if (redBtn && !redBtn._mobileGroupsBound) {
-      redBtn.title = "Groups / Categories";
-      redBtn.onclick = function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        toggleMobileGroups();
-      };
-      redBtn._mobileGroupsBound = true;
-    }
-
-    const blueBtn = document.getElementById("color-btn-blue");
-    if (blueBtn && !blueBtn._mobileGroupsBound) {
-      blueBtn.title = "Groups / Categories";
-      blueBtn.onclick = function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        toggleMobileGroups();
-      };
-      blueBtn._mobileGroupsBound = true;
-    }
-
-    // Lidh butonin e verdhe per te shfaqur MAC Address
-    const yellowBtn = document.getElementById("color-btn-yellow");
-    if (yellowBtn && !yellowBtn._mobileMacBound) {
-      yellowBtn.title = "MAC Address";
-      yellowBtn.onclick = function(e) {
-        e.preventDefault();
-        e.stopPropagation();
-        showMobileMacAddress();
-      };
-      yellowBtn._mobileMacBound = true;
-    }
-
-    // Kur zgjidhet nje grup, mbylle automatikisht panelin e grupeve
-    const catContainer = document.getElementById("categories");
-    if (catContainer && !catContainer._mobileBound) {
-      catContainer.addEventListener("click", function(e) {
-        if (e.target.closest("button, .category-item, div")) {
-          setTimeout(() => {
-            document.body.classList.remove("show-groups");
-          }, 80);
-        }
-      });
-      catContainer._mobileBound = true;
-    }
-  }
-
-  window.addEventListener("DOMContentLoaded", initMobileColorActions);
-  setInterval(initMobileColorActions, 800);
-})();
