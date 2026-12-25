@@ -30,7 +30,7 @@ window.__niptvPlaySmart = function(video, rawUrl, channelName) {
 };
 "use strict";
 
-const API_BASE = (typeof window !== "undefined" && window.location && /^https?:/.test(window.location.protocol) && window.location.hostname.includes("niptvapp")) ? window.location.origin : "https://niptvapp.xyz";
+const API_BASE = (typeof window !== "undefined" && window.location && /^https?:/.test(window.location.protocol)) ? window.location.origin : "https://niptv-server.onrender.com";
 const MAC_STORAGE_KEY = "nuhi-iptv-mac-address";
 const FAVORITES_KEY = "nuhi-iptv-favorites";
 
